@@ -26,10 +26,9 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--bone);fo
 #side0 .bar i{transform-origin:100% 50%}#side1 .bar i{transform-origin:0 50%}
 .pts{position:absolute;top:0;line-height:20px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000,0 0 4px #000}#side0 .pts{left:8px}#side1 .pts{right:8px}
 .lag{background:#f3d9b0}
-#side0 .fill{background:linear-gradient(#df5a3f,#a52d20)}#side1 .fill{background:linear-gradient(#8fd6ff,#3f86c4)}
 .doing{font-size:17px;margin-top:6px;height:21px;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000,0 0 6px #000}
-#arms{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px;font-size:16px}
-#arms span{padding:3px 9px;background:rgba(11,17,27,.8);border-left:4px solid #74b8ff}#arms span+span{border-color:#f09a3e}#arms span.away{color:#ffd9a0}
+#side1 .arms{justify-content:flex-end}.arms{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px;font-size:16px}
+#side1 .arms span{border-left:0;border-right:4px solid #74b8ff}.arms span:empty{display:none}.arms span{padding:3px 9px;background:rgba(11,17,27,.8);border-left:4px solid #74b8ff}#side0 .arms span+span,#side1 .arms span+span{border-color:#f09a3e}.arms span.away{color:#ffd9a0}.arms span.lost{color:#fff;background:#8c2f1f;border-color:#ff8a70}
 .hits{font-size:44px;font-weight:800;line-height:1.1;color:#ffc071;text-shadow:0 3px 0 #0b111b,0 0 12px #0b111b;opacity:0;transition:opacity .2s}
 .hits.on{opacity:1}
 #side0 .bar,#side1 .bar{clear:both}
@@ -41,8 +40,19 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--bone);fo
 @keyframes ban{0%{opacity:0;transform:scale(1.3)}14%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 #hud.match #train,#hud.match .doing,#hud:not(.match) #clock,#hud:not(.match) .won{display:none}
 .two{display:flex;gap:10px}
-.pick{display:flex;align-items:center;gap:14px;margin-top:14px;font-size:19px}
+.note{font-size:16px;line-height:1.4;color:var(--dim);margin-top:8px}#keyhelp{position:fixed;right:3vw;bottom:18px;width:min(600px,100vw - 5vw - 540px);padding:10px 18px 12px;background:rgba(8,13,21,.88);border:2px solid var(--line)}#keyhelp table{margin-top:0;font-size:17px}#keyhelp td,#keyhelp th{padding:2px 12px 2px 0}#keyhelp .note{margin-top:5px}
+caption{text-align:left;font-size:20px;font-weight:800;padding-bottom:4px}
+.pick{display:grid;grid-template-columns:96px 1fr;gap:10px 14px;align-items:center;margin:0 0 18px;font-size:19px;color:var(--dim)}.pick select{font-size:20px;font-weight:700;padding-top:8px;padding-bottom:8px}
 #rtext{font-size:19px;line-height:1.4;color:var(--dim);margin:8px 0 10px}
+#wtext{font-size:19px;line-height:1.4;color:var(--dim);margin:8px 0 10px}[hidden]{display:none!important}
+#wcode{margin:14px 0 6px;padding:12px;text-align:center;font-size:50px;font-weight:800;letter-spacing:.16em;text-indent:.16em;color:#ffc071;background:#0b111b;border:2px solid var(--line);user-select:text;-webkit-user-select:text}
+#wenter{width:100%;padding:10px;text-align:center;font:800 34px var(--face);letter-spacing:.12em;text-transform:uppercase;color:var(--bone);background:#0b111b;border:2px solid var(--line)}#wenter::placeholder{color:#8793a5;letter-spacing:0;text-transform:none;font-weight:600}
+.btn small{display:block;font-size:15px;font-weight:600;opacity:.85}#war .two .btn{flex:1}
+.flip{perspective:700px;padding:26px 0 18px}#coin{position:relative;width:130px;height:130px;margin:auto;transform-style:preserve-3d}
+#coin svg{position:absolute;inset:0;border-radius:50%;background:#b9601a;border:5px solid #f0a350;backface-visibility:hidden;-webkit-backface-visibility:hidden;fill:#fff6e6}#coin svg+svg{transform:rotateX(180deg);background:#26344a;border-color:#8ea3c2;fill:none;stroke:#fff6e6;stroke-width:7}
+#coin.spin.mine{animation:coinA 2.2s cubic-bezier(.2,.6,.3,1) both}#coin.spin.theirs{animation:coinB 2.2s cubic-bezier(.2,.6,.3,1) both}#coin.still.theirs{transform:rotateX(180deg)}
+@keyframes coinA{0%{transform:none}45%{transform:translateY(-46px) rotateX(1500deg)}100%{transform:rotateX(2160deg)}}@keyframes coinB{0%{transform:none}45%{transform:translateY(-46px) rotateX(1500deg)}100%{transform:rotateX(2340deg)}}
+#stall{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:26px;font-weight:700;text-shadow:0 2px 6px #000;opacity:0}#stall.on{opacity:1}
 #train{position:absolute;left:0;right:0;bottom:0;padding:9px 3% 11px;background:rgba(9,14,22,.8);font-size:17px;line-height:1.45;color:var(--dim)}
 #train b{color:var(--bone)}
 #train span{margin-right:20px;white-space:nowrap;display:inline-block;font-variant-numeric:tabular-nums}
@@ -56,7 +66,7 @@ h1{font-size:clamp(42px,5.4vw,72px);font-weight:800;line-height:.95}
 .panel{width:min(460px,92vw);margin:auto;padding:24px 28px 28px;background:rgba(11,17,27,.95);border:2px solid var(--line)}
 .panel h2{font-size:34px;font-weight:800}
 .btn{display:block;width:100%;text-align:left;padding:12px 20px;margin-top:10px;font:700 21px var(--face);color:var(--bone);background:#1a2433;border:2px solid var(--line);cursor:pointer}
-.btn:hover{background:#26344a;border-color:#8ea3c2}
+#bfriend{margin-top:56px}.btn:disabled{opacity:.7;cursor:default}.btn:hover{background:#26344a;border-color:#8ea3c2}
 .btn.main{background:#b9601a;border-color:#f0a350;color:#fff6e6}.btn.main:hover{background:#cf7122}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd59a;outline-offset:2px}
 table{width:100%;border-collapse:collapse;margin-top:20px;font-size:17px}
@@ -65,8 +75,11 @@ td{padding:4px 12px 4px 0;border-top:1px solid #2a3548}
 td+td{font-weight:700}
 .set{display:grid;grid-template-columns:150px 1fr;gap:14px 16px;align-items:center;margin-top:16px;font-size:18px}
 .set input[type=range]{width:100%;accent-color:var(--ember)}.set input[type=checkbox]{width:20px;height:20px;accent-color:var(--ember)}
-select{font:600 17px var(--face);color:var(--bone);background:#1a2433;border:2px solid var(--line);padding:5px 8px}
+select{-webkit-appearance:none;appearance:none;width:100%;font:600 17px/1.3 var(--face);color:var(--bone);background:#1a2433 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23f09a3e' stroke-width='2.5'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") no-repeat right 14px center;border:2px solid var(--line);border-radius:0;padding:6px 40px 6px 12px;cursor:pointer;color-scheme:dark}
+select:hover{background-color:#26344a;border-color:#8ea3c2}option{background:#1a2433;color:var(--bone)}
+#phone{position:fixed;inset:0;z-index:10;display:flex;overflow:auto;padding:24px;background:var(--ink)}#phone div{margin:auto;max-width:440px}#phone h2{font-size:38px;line-height:1.05}#phone p{margin:14px 0 18px;font-size:21px;line-height:1.45;color:var(--dim)}
 #load{background:var(--ink);z-index:9}#load p{margin:auto;padding:24px;max-width:560px;font-size:22px;color:var(--dim);text-align:center}
+@media(max-width:1000px){#titles{flex-direction:column}#titles .col{margin:0}#keyhelp{position:static;width:min(500px,100%);margin-top:16px}}
 @media(max-width:900px){.name{font-size:20px}.doing{font-size:14px}#train{font-size:14px}#train span{margin-right:12px}#titles{background:rgba(8,13,21,.84)}}
 @media(max-height:760px){.lede{font-size:18px;margin:10px 0 12px}table{font-size:15px;margin-top:12px}td{padding:2px 12px 2px 0}.btn{padding:8px 18px;margin-top:8px;font-size:19px}}
 </style>
@@ -77,21 +90,30 @@ select{font:600 17px var(--face);color:var(--bone);background:#1a2433;border:2px
 <canvas id="boxes"></canvas>
 <div id="numbers" class="layer"></div>
 <div id="hud" class="layer">
-  <div class="side" id="side0"><div class="name">Thor</div><div class="won"><b></b><b></b></div><div class="bar"><i class="lag"></i><i class="fill"></i><span class="pts"></span></div><div class="doing"></div><div id="arms"><span></span><span></span></div><div class="hits"></div></div>
-  <div class="side" id="side1"><div class="name">Hrimgar</div><div class="won"><b></b><b></b></div><div class="bar"><i class="lag"></i><i class="fill"></i><span class="pts"></span></div><div class="doing"></div><div class="hits"></div></div>
-  <div id="clock"></div><div id="banner"></div>
+  <div class="side" id="side0"><div class="name"></div><div class="won"><b></b><b></b></div><div class="bar"><i class="lag"></i><i class="fill"></i><span class="pts"></span></div><div class="doing"></div><div class="arms"><span></span><span></span><span></span></div><div class="hits"></div></div>
+  <div class="side" id="side1"><div class="name"></div><div class="won"><b></b><b></b></div><div class="bar"><i class="lag"></i><i class="fill"></i><span class="pts"></span></div><div class="doing"></div><div class="arms"><span></span><span></span><span></span></div><div class="hits"></div></div>
+  <div id="clock"></div><div id="banner"></div><div id="stall" role="status">Waiting for your friend…</div>
   <div id="train"><div id="tinfo"></div><div><span><b>1</b> boxes</span><span><b>2</b> opponent</span><span><b>3</b> freeze</span><span><b>4</b> one frame</span><span><b>5</b> slow</span><span><b>0</b> reset</span><span><b>Esc</b> menu and controls</span></div></div>
 </div>
 
 <div id="titles" class="screen"><div class="col">
   <h1>Thunderhall: Duel of the Nine</h1>
-  <p class="lede">Thor against Hrimgar the Frost-Bound, one on one, in a ruined mead hall. Thor carries a hammer and a storm axe, and can throw both. Win two rounds to beat him, or practise in training.</p>
+  <p class="lede" id="lede"></p>
+  <div class="pick"><label for="me">You play</label><select id="me"></select><label for="foe">Opponent</label><select id="foe"></select>
+    <label for="lvl">Difficulty</label><select id="lvl"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></div>
   <button class="btn main" id="bfight">Fight the computer</button><div class="two"><button class="btn" id="btrain">Training</button><button class="btn" data-settings>Settings</button></div>
-  <div class="pick"><label for="lvl">Computer</label><select id="lvl"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></div>
-  <div id="keyhelp"></div>
-</div></div>
+  <button class="btn" id="bfriend">Play with friend</button><button class="btn" id="bjoin">Join a war room</button>
+</div><div id="keyhelp"></div></div>
 
-<div id="pausemenu" class="screen center"><div class="panel"><h2>Paused</h2>
+<div id="war" class="screen center"><div class="panel"><h2 id="wtitle"></h2><p id="wtext" role="status"></p>
+  <button class="btn main" id="wcreate" data-step="create">Create a room</button>
+  <div data-step="wait"><div id="wcode" aria-label="Invite code"></div><button class="btn main" id="wcopy">Copy invite code</button><button class="btn" id="wlink">Copy invite link</button><p class="note">Waiting for your friend…</p></div>
+  <form data-step="join" id="wform"><input id="wenter" aria-label="Invite code" placeholder="Invite code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="btn main">Join</button></form>
+  <div data-step="toss" class="flip"><div id="coin"><svg viewBox="0 0 100 100"><path d="M20 22h60v28H20zM45 50h10v32H45z"/></svg><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="10"/></svg></div></div>
+  <div data-step="pick" class="two"><button class="btn main" data-pick="thor">Thor<small>Hammer and storm axe</small></button><button class="btn" data-pick="ironvow">Ironvow<small>Round shield, catches the hammer</small></button></div>
+  <button class="btn" id="wleave">Back to title</button></div></div>
+
+<div id="pausemenu" class="screen center"><div class="panel"><h2 id="ptitle">Paused</h2>
   <button class="btn main" id="bresume">Resume</button><button class="btn" id="breset">Start again</button><button class="btn" data-settings>Settings</button><button class="btn" id="bquit">Quit to title</button>
   <div id="keyhelp2"></div></div></div>
 
@@ -109,10 +131,19 @@ select{font:600 17px var(--face);color:var(--bone);background:#1a2433;border:2px
 
 <div id="load" class="screen on"><p id="loadtext">Raising the mead hall…</p></div>
 
+<div id="phone" role="alert" hidden><div>
+  <h2>Thunderhall is best on a computer</h2>
+  <p>For the best experience, play this game on a laptop or computer. We will release a mobile version soon.</p></div></div>
+
 <script>
+/* phones and tablets: a friendly note instead of the game, which never starts there */
+window.__phone = new Promise(function (go) {
+  var touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), box = document.getElementById('phone');
+  if (touch) box.hidden = false; else go();
+});
 /* shown only if the 3D library can't be fetched or the game fails to start */
 window.addEventListener('error', function (e) { if (!window.__ready) document.getElementById('loadtext').textContent = 'The game could not start: ' + (e.message || 'a script failed to load') + '. Check your internet connection (Three.js loads from a CDN) and reload.'; }, true);
-setTimeout(function () { if (!window.__ready) document.getElementById('loadtext').textContent = 'Still loading. Three.js comes from cdn.jsdelivr.net, so an internet connection is needed. If this stays, check the connection and reload.'; }, 12000);
+setTimeout(function () { if (!window.__ready && document.getElementById('phone').hidden) document.getElementById('loadtext').textContent = 'Still loading. Three.js comes from cdn.jsdelivr.net, so an internet connection is needed. If this stays, check the connection and reload.'; }, 12000);
 </script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -137,11 +168,14 @@ const CONFIG = {
   pitchVariance: 0.08,
   match: { wins: 2, seconds: 60, intro: 100, after: 190, slowKo: 0.35, slowFrames: 45 },   // first to this many rounds; intro, after and slowFrames are in frames
   startGap: 440,              // cm between the fighters when a round starts
+  trade: 0.35,                // seconds exchanged weapons take to fly across
+  net: { prefix: 'thunderhall-duel-', code: 6, delay: [2, 9], lost: 15 },   // friends: room names, letters in an invite code, fewest and most frames of input delay, seconds of silence before giving up
   slow: 0.25,                 // key 5
   heavyFrom: 70,              // damage from which a hit shakes the camera and throws more sparks
   turn: 0.3,                  // fighters are turned this far (radians) toward the camera
   // weapon size and where it is held; tip, base: its ends, for the swing trail
-  thor: { scale: 0.93, size: 1, grip: 0, tip: 0.55, base: 0.12 }, hrimgar: { scale: 1.1, size: 0.78, grip: -0.4, tip: 0.44, base: 0 },
+  thor: { scale: 0.93, size: 1, grip: 0, tip: 0.55, base: 0.12 }, hrimgar: { heavy: true, scale: 1.1, size: 0.78, grip: -0.4, tip: 0.44, base: 0 },
+  ironvow: { scale: 0.93, size: 0.88, grip: 0, tip: 0.55, base: 0.12, shield: true, clear: 0.08 },
   axe: { size: 0.8, grip: -0.16, tip: 0.72, base: 0.3 },
   flyZ: 0.85,                 // thrown weapons are drawn this far (metres) in front of the fighters, so bodies never hide them
   stuckZ: 0.25,               // the same for a weapon stuck in the opponent: low enough that its head is inside him
@@ -163,8 +197,9 @@ const $ = id => document.getElementById(id);
 function seeded(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 /* ---------- settings ---------- */
-const settings = { quality: 'medium', master: 0.8, sfx: 0.9, music: 0.6, softRain: 0.5, level: 'normal', reduced: false };
+const settings = { quality: 'medium', master: 0.8, sfx: 0.9, music: 0.6, softRain: 0.5, level: 'normal', me: 'thor', foe: 'ironvow', reduced: false };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('thunderduel') || '{}')); } catch (e) { /* storage blocked: defaults */ }
+if (settings.pairs !== 2) Object.assign(settings, { me: 'thor', foe: 'ironvow', pairs: 2 });      // choices saved before Thor against Ironvow became the default are dropped once; later ones are kept
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && !localStorage_has()) settings.reduced = true;
 function localStorage_has() { try { return !!localStorage.getItem('thunderduel'); } catch (e) { return false; } }
 function saveSettings() { try { localStorage.setItem('thunderduel', JSON.stringify(settings)); } catch (e) { /* ignore */ } }
@@ -190,16 +225,24 @@ CrouchHeavy,Heavy,Crouch,Mid,10,5,24,75,27,18,60,90,8,10,25,90,85,100
 CrouchKick,Kick,Crouch,Low,8,4,18,45,19,13,60,70,4,0,30,5,115,25
 AirLight,Light,Air,Overhead,6,6,8,35,18,13,40,40,4,0,20,40,80,40
 AirHeavy,Heavy,Air,Overhead,9,6,10,70,23,16,60,60,8,0,20,10,100,65`;
+// Ironvow's moves, only in the browser version, so they stay out of the shared table above. Rush: centimetres covered while the move can hit. Lift: how high he leaps, so that sweeps pass under him.
+const IRONVOW_CSV = `Name,Button,Stance,Level,Startup,Active,Recovery,Damage,Hitstun,Blockstun,PushHit,PushBlock,Hitstop,Advance,BoxX,BoxY,BoxW,BoxH,Rush,Lift
+ShieldBash,Light,Stand,Mid,9,4,17,56,22,16,110,120,7,25,30,62,81,70,0,0
+ShieldSmash,Heavy,Stand,Overhead,22,5,28,80,26,18,90,110,11,55,25,15,100,130,0,45
+FlyingKick,Kick,Stand,Mid,20,12,28,92,28,20,150,150,10,20,30,48,76,88,170,45
+LowCross,Light,Crouch,Mid,8,3,15,42,19,13,50,60,4,8,25,53,81,22,0,0
+LeapingStrike,Heavy,Crouch,Low,17,5,27,86,27,18,90,100,9,15,25,0,121,35,0,0
+ShinKick,Kick,Crouch,Low,10,4,19,48,20,14,70,70,5,5,30,0,96,22,0,0`;
 const UNITS = 100, BUFFER_FRAMES = 8, DOUBLE_TAP = 12;
-const IN = { Left: 1, Right: 2, Up: 4, Down: 8, Light: 16, Heavy: 32, Kick: 64, Guard: 128, Dash: 256, Hammer: 512, Axe: 1024 };
-const BUTTONS = ['Light', 'Heavy', 'Kick'], ST = { Idle: 0, Walk: 1, Crouch: 2, Guard: 3, Dash: 4, BackDash: 5, JumpSquat: 6, Air: 7, Land: 8, Attack: 9, Hitstun: 10, Blockstun: 11, AirHit: 12, Knockdown: 13, GetUp: 14, Throw: 15 };
-const STATE_NAMES = ['Idle', 'Walk', 'Crouch', 'Guard', 'Dash', 'Back dash', 'Jump start', 'Air', 'Land', 'Attack', 'Hitstun', 'Blockstun', 'Air hit', 'Knockdown', 'Get up', 'Throw'];
+const IN = { Left: 1, Right: 2, Up: 4, Down: 8, Light: 16, Heavy: 32, Kick: 64, Guard: 128, Dash: 256, Hammer: 512, Axe: 1024, Swap: 2048 };
+const BUTTONS = ['Light', 'Heavy', 'Kick'], ST = { Idle: 0, Walk: 1, Crouch: 2, Guard: 3, Dash: 4, BackDash: 5, JumpSquat: 6, Air: 7, Land: 8, Attack: 9, Hitstun: 10, Blockstun: 11, AirHit: 12, Knockdown: 13, GetUp: 14, Throw: 15, Catch: 16, Hurl: 17, Toss: 18, Punt: 19 };
+const STATE_NAMES = ['Idle', 'Walk', 'Crouch', 'Guard', 'Dash', 'Back dash', 'Jump start', 'Air', 'Land', 'Attack', 'Hitstun', 'Blockstun', 'Air hit', 'Knockdown', 'Get up', 'Throw', 'Catch', 'Throw back', 'Shield throw', 'Shield kick'];
 const idiv = (a, b) => Math.trunc(a / b), sgn = v => (v > 0) - (v < 0), bound = (v, a, b) => v < a ? a : v > b ? b : v;
 function parseMoves(csv) {
   const [head, ...rows] = csv.trim().split(/\r?\n/).map(l => l.split(','));
   return rows.map(c => {
     const m = {}; head.forEach((h, i) => { m[h] = /^-?\d+$/.test(c[i]) ? +c[i] : c[i]; });
-    for (const k of ['PushHit', 'PushBlock', 'Advance']) m[k] *= UNITS;
+    for (const k of ['PushHit', 'PushBlock', 'Advance']) m[k] *= UNITS; if (m.Rush) m.Rush *= UNITS; if (m.Lift) m.Lift *= UNITS;
     m.box = [m.BoxX * UNITS, m.BoxY * UNITS, (m.BoxX + m.BoxW) * UNITS, (m.BoxY + m.BoxH) * UNITS]; m.total = m.Startup + m.Active + m.Recovery; return m;
   });
 }
@@ -209,24 +252,41 @@ const WEAPONS = [
   { name: 'Mjolnir', bit: IN.Hammer, startup: 11, recovery: 13, speed: 3000, range: 80000, back: 3000, pull: 170, half: 1800, rest: 1500, out: { Damage: 45, Chip: 15, Hitstun: 22, Blockstun: 15, PushHit: 6000, PushBlock: 2500, Hitstop: 5 }, ret: { Damage: 30, Chip: 8, Hitstun: 20, Blockstun: 12, PushHit: 3000, PushBlock: 2000, Hitstop: 4 } },
   { name: 'Skyrender', storm: true, bit: IN.Axe, startup: 16, recovery: 17, speed: 2500, range: 80000, back: 2600, pull: 120, half: 2600, rest: 3200, out: { Damage: 70, Chip: 24, Hitstun: 26, Blockstun: 18, PushHit: 9000, PushBlock: 3500, Hitstop: 8 }, ret: { Damage: 45, Chip: 12, Hitstun: 23, Blockstun: 14, PushHit: 4000, PushBlock: 3000, Hitstop: 6 } },
 ];
-const HELD = 0, OUT = 1, FALLING = 2, LYING = 3, RETURNING = 4, STUCK = 5, HAND = 12000;   // HAND: height a weapon leaves from and comes back to
+const HELD = 0, OUT = 1, FALLING = 2, LYING = 3, RETURNING = 4, STUCK = 5, CAUGHT = 6, HURLED = 7, HAND = 12000;   // HAND: height a weapon leaves from and comes back to
 const CLOSE = 15000, BOUNCE = 1000;   // a throw that hits within CLOSE sticks in the opponent; if it is guarded it bounces up at this speed instead
 const CLOSE_PUSH = [22000, 26000];   // how far a close throw drives him back unless he guards: hammer, axe. Much more and throwing over and over beats the computer (web_ai.mjs)
 const STORM_NEAR = 24000, STORM_QUICK = 11;   // with him this near (middle to middle), a storm weapon is thrown after this many frames, blows don't interrupt it, and it goes through a guard for half damage; it also needs no wait and cuts short whatever the thrower is doing, see breakIn
 const RUSHED = { share: 2, push: 11000, stun: 16 };   // such a throw made during the usual wait: damage divided by share, and a shorter push and stun, or throwing over and over beats the computer (web_ai.mjs)
 const STORM_MIN = 24000, STORM_PAST = 11000, STORM_LIFT = 1100;   // a storm weapon never drops: it flies at least this far and this far past him, then turns back; a guard deflects it up over his head at this speed
 const STICK_FRAMES = 26, STICK_AT = 2200;   // how long it stays in him before flying back, and how far from his middle
+const SHIELD = 2;   // stands for Ironvow's thrown shield where the two weapons are 0 and 1, as in an event's `weapon`
 const CATCH_WAIT = 40, NEXT_WAIT = 60;   // frames before a caught weapon can be thrown again, and between throwing one weapon and the other
+const SWAP = { memory: 45, wait: 90, ready: 30, freeze: 14 };   // Thor and Ironvow exchange Mjolnir and the shield: frames a press is remembered, before the next exchange, before either can be thrown, and both stand still
 const PRESS_MEMORY = 80, LIE_FRAMES = 50;   // how long an early press is remembered; how long a weapon lies before it comes back by itself
 const BARE = { reach: 4000, share: 2 };   // with both weapons away, swings are this much shorter and do half damage
 const THOR = fighterSpec({ name: 'Thor', armed: true });
 const HRIMGAR = fighterSpec({ name: 'Hrimgar', maxHealth: 1200, halfWidth: 4800, standHeight: 21500, crouchHeight: 14500, walkForward: 340, walkBack: 250, dashFrames: 24, jumpHeight: 14000, jumpTravel: 467 });
+// Ironvow. Only the browser version has him; everything special about him hangs on the fields below, so a fight without them is untouched.
+const IRONVOW = fighterSpec({
+  name: 'Ironvow', maxHealth: 1100, halfWidth: 4000, standHeight: 17200, crouchHeight: 12300, walkForward: 330, walkBack: 240, dashDistance: 17000, dashFrames: 24, backDashDistance: 11000, backDashFrames: 24, jumpHeight: 12000, jumpTravel: 420, moves: parseMoves(IRONVOW_CSV),
+  weight: 60,                                           // percent of the push from a thrown weapon that moves him
+  shield: { shove: 7000, give: 800, stun: 8, dull: 2 }, // his guard stops every swing from the front except sweeps: Thor is shoved back, he hardly moves and is soon free. Sweeps and thrown weapons get through, the axe with its damage divided by dull
+  catch: { windup: 6, open: 11, recovery: 24, settle: 14, reach: 9000 },      // frames; reach: how far in front of him his hand closes on a thrown Mjolnir
+  toss: { startup: 14, recovery: 18, speed: 2800, drag: 70, back: 2800, pull: 110, height: 13200, half: 1700, wait: 50,      // his shield, thrown like a boomerang: it slows by drag each frame, turns, and speeds up again by pull until back. It can hit once: going out (then it turns at once) or, if it missed, coming home. wait: frames before the next throw. It flies above a crouching Thor
+    out: { Damage: 60, Chip: 15, Hitstun: 22, Blockstun: 15, PushHit: 8000, PushBlock: 3000, Hitstop: 6 }, ret: { Damage: 40, Chip: 10, Hitstun: 20, Blockstun: 12, PushHit: 4000, PushBlock: 2500, Hitstop: 5 } },
+  punt: { startup: 22, recovery: 24, from: 10500, speed: 3400, drag: 95, back: 2800, pull: 110, height: 7600, half: 1700, wait: 70,      // his shield, kicked away. Slower and lower than the throw, and it hits harder. from: how far in front of him his foot meets it
+    out: { Damage: 75, Chip: 20, Hitstun: 24, Blockstun: 16, PushHit: 10000, PushBlock: 4000, Hitstop: 8 }, ret: { Damage: 40, Chip: 10, Hitstun: 20, Blockstun: 12, PushHit: 4000, PushBlock: 2500, Hitstop: 5 } },
+  hurl: { startup: 26, recovery: 22, limit: 180, late: 60, speed: 2600, height: 13200, past: 14000, hit: { exact: true, Damage: 250, Chip: 30, Hitstun: 26, Blockstun: 18, PushHit: 11000, PushBlock: 5000, Hitstop: 9 } },      // limit: frames he may keep it; late: he starts the throw by himself this long before that. exact: the level never changes this damage
+});
 const STAGE = { halfWidth: 80000, startGap: 30000, maxSeparation: 75000, knockdownFrames: 30, getUpFrames: 18, airHitPop: 700, training: true };
 const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
 class DuelSim {
   constructor(moves, specs, stage = STAGE) { this.moves = moves; this.spec = specs; this.stage = stage; this.reset(); }
   reset() {
+    this.swapped = false; this.barter = { wait: 0, ask: [0, 0] };      // swapped: Ironvow has Mjolnir, Thor has the shield (and still Skyrender)
+    this.over = false; this.asked = [0, 0];      // over: the round is decided. asked: Ironvow's presses of the throw buttons, remembered for a few frames
+    this.disc = { state: HELD, x: 0, y: 0, px: 0, py: 0, v: 0, dir: 1, gone: 0, hit: false, wait: 0, kicked: false };      // Ironvow's shield: HELD, OUT or RETURNING
     this.f = [0, 1].map(i => { const x = (i ? 1 : -1) * idiv(this.stage.startGap, 2); return { x, y: 0, px: x, py: 0, vx: 0, vy: 0, push: 0, facing: i ? -1 : 1, state: ST.Idle, frame: 0, duration: 0, move: -1, connected: false, crouching: false, airUsed: false, health: this.spec[i].maxHealth, combo: 0, held: 0, buffer: { Light: 0, Heavy: 0, Kick: 0 }, jumpBuffer: 0, dashBuffer: 0, dashDir: 0, tapDir: 0, tapFrame: -1000, throwBuffer: [0, 0], throwing: -1, bare: false }; });
     this.weapons = WEAPONS.map(() => ({ state: HELD, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, dir: 1, gone: 0, hit: false, wait: 0, fresh: 0 }));
     this.events = []; this.frame = this.hitstop = this.advantage = 0;
@@ -234,17 +294,24 @@ class DuelSim {
   neutral(p) { return p.state <= ST.Guard; }
   airborne(p) { return p.y > 0 || p.state === ST.Air || p.state === ST.AirHit; }
   height(i) { return this.f[i].crouching ? this.spec[i].crouchHeight : this.spec[i].standHeight; }
-  move(i) { const p = this.f[i]; return p.state === ST.Attack && p.move >= 0 ? this.moves[p.move] : null; }
+  thor() { return this.spec.findIndex(s => s.armed); }
+  vow() { return this.spec.findIndex(s => s.moves); }
+  owner(k) { return k === 0 && this.swapped ? this.vow() : this.thor(); }      // whose weapon k is now; -1 if nobody here has it
+  bearer() { return this.swapped ? this.thor() : this.vow(); }                 // whose the shield is now
+  get gear() { return this.spec[this.vow()]; }                                 // the shield's numbers, whoever carries it
+  table(i) { return (!this.swapped && this.spec[i].moves) || this.moves; }     // after an exchange both swing a weapon, with the shared moves
+  move(i) { const p = this.f[i]; return p.state === ST.Attack && p.move >= 0 ? this.table(i)[p.move] : null; }
   near(i) { return Math.abs(this.f[1 - i].x - this.f[i].x) <= STORM_NEAR; }
-  held(i, k) { return !!this.spec[i].armed && this.weapons[k].state === HELD; }
+  held(i, k) { return this.owner(k) === i && this.weapons[k].state === HELD; }
   box(i, m) { return this.f[i].bare ? [m.box[0], m.box[1], m.box[2] - BARE.reach, m.box[3]] : m.box; }
+  leaping(m, frame) { return frame > idiv(m.Startup, 2) && frame <= m.Startup + (m.Rush ? m.Active + 4 : 0); }
   active(m, frame) { return frame > m.Startup && frame <= m.Startup + m.Active; }
 
   step(in0, in1) {
     const F = this.f, S = this.stage; this.frame++; this.events = []; this.read(0, in0); this.read(1, in1);
     for (const p of F) { p.px = p.x; p.py = p.y; }
     if (this.hitstop > 0) { this.hitstop--; return; }            // both freeze; presses still go into the buffer
-    this.recall(); for (let i = 0; i < 2; i++) this.update(i);
+    this.exchange(); this.recall(); for (let i = 0; i < 2; i++) this.update(i);
     for (let i = 0; i < 2; i++) this.integrate(i);
     this.separate();
     if (Math.abs(F[1].x - F[0].x) > S.maxSeparation) for (let i = 0; i < 2; i++) if (sgn(F[i].x - F[i].px) === sgn(F[i].x - F[1 - i].x)) F[i].x = F[i].px;
@@ -253,7 +320,7 @@ class DuelSim {
     const landed = [null, null];
     for (let i = 0; i < 2; i++) { const hit = !F[i].connected && this.hitBox(i); if (!hit) continue; const m = this.move(i); if (m.Level === 'High' && F[1 - i].crouching) continue; if (this.hurtBoxes(1 - i).some(r => overlaps(hit, r))) landed[i] = m; }
     for (let i = 0; i < 2; i++) if (landed[i]) this.applyHit(i, landed[i]);
-    this.moveWeapons();
+    this.moveWeapons(); this.vowStep();
     for (let i = 0; i < 2; i++) {
       const p = F[i]; for (const b of BUTTONS) p.buffer[b] = Math.max(0, p.buffer[b] - 1); p.jumpBuffer = Math.max(0, p.jumpBuffer - 1); p.dashBuffer = Math.max(0, p.dashBuffer - 1); p.throwBuffer = p.throwBuffer.map((v, k) => this.weapons[k].wait ? v : Math.max(0, v - 1));
       if (this.neutral(p)) { F[1 - i].combo = 0; if (S.training) p.health = this.spec[i].maxHealth; }
@@ -261,7 +328,9 @@ class DuelSim {
   }
   read(i, input) {
     const p = this.f[i]; if ((input & IN.Left) && (input & IN.Right)) input &= ~(IN.Left | IN.Right);
-    const hit = input & ~p.held; p.held = input; for (const b of BUTTONS) if (hit & IN[b]) p.buffer[b] = BUFFER_FRAMES; if (hit & IN.Up) p.jumpBuffer = BUFFER_FRAMES; if (this.spec[i].armed) WEAPONS.forEach((w, k) => { if ((hit & w.bit) && (w.storm || (this.weapons[k].state !== RETURNING && !this.weapons[k].fresh))) p.throwBuffer[k] = PRESS_MEMORY; });   // a press while it is already coming back means "come back", not "throw again (the storm axe comes back by itself, so there it does mean throw again)"
+    const hit = input & ~p.held; p.held = input; for (const b of BUTTONS) if (hit & IN[b]) p.buffer[b] = BUFFER_FRAMES; if (hit & IN.Up) p.jumpBuffer = BUFFER_FRAMES; WEAPONS.forEach((w, k) => { if (this.owner(k) === i && (hit & w.bit) && (w.storm || (this.weapons[k].state !== RETURNING && !this.weapons[k].fresh)) && !this.taken(k)) p.throwBuffer[k] = PRESS_MEMORY; });   // a press while it is already coming back means "come back", not "throw again (the storm axe comes back by itself, so there it does mean throw again)"
+    if (this.bearer() === i) WEAPONS.forEach((w, k) => { if ((hit & w.bit) && this.owner(k) !== i) this.asked[k] = BUFFER_FRAMES; });      // the throw buttons are the tricks of whoever has the shield, except the one that throws his own weapon
+    if ((hit & IN.Swap) && this.thor() >= 0 && this.vow() >= 0) this.barter.ask[i] = SWAP.memory;
     if (hit & IN.Dash) { p.dashBuffer = BUFFER_FRAMES; p.dashDir = input & IN.Left ? -1 : input & IN.Right ? 1 : p.facing; }
     if (hit & (IN.Left | IN.Right)) { const d = hit & IN.Left ? -1 : 1; if (d === p.tapDir && this.frame - p.tapFrame <= DOUBLE_TAP) { p.dashBuffer = BUFFER_FRAMES; p.dashDir = d; p.tapDir = 0; } else { p.tapDir = d; p.tapFrame = this.frame; } }
   }
@@ -284,12 +353,17 @@ class DuelSim {
       case ST.AirHit: return;
       case ST.Knockdown: if (done && !(this.stage.rounds && p.health === 0)) this.enter(i, ST.GetUp, this.stage.getUpFrames); return;
       case ST.Throw: if (p.frame === p.windup + 1) this.release(i, p.throwing); if (!done) return; if (p.y > 0) { this.enter(i, ST.Air, 0); return; } break;
+      case ST.Catch: if (!done) return; break;
+      case ST.Toss: if (p.frame === this.gear.toss.startup + 1) this.toss(i, this.gear.toss); if (!done) return; break;
+      case ST.Punt: if (p.frame === s.punt.startup + 1) this.toss(i, s.punt); if (!done) return; break;
+      case ST.Hurl: if (p.frame === s.hurl.startup + 1) this.hurl(i); if (!done) return; break;
       case ST.Dash: case ST.BackDash: case ST.Land: case ST.Hitstun: case ST.GetUp: if (!done) return; break;
     }
     this.act(i);                                                 // free to move, on this very frame
   }
   act(i) {
     const p = this.f[i], s = this.spec[i], dir = p.held & IN.Right ? 1 : p.held & IN.Left ? -1 : 0, down = (p.held & IN.Down) !== 0; p.vx = 0; p.crouching = down;
+    if (this.bearer() === i && this.trick(i)) return;
     if (this.tryAttack(i, down ? 'Crouch' : 'Stand')) return;
     for (const k of p.throwing === 0 ? [1, 0] : [0, 1]) if (p.throwBuffer[k] > 0 && this.held(i, k) && !this.weapons[k].wait) { p.throwBuffer[k] = 0; p.throwing = k; p.crouching = false; p.windup = WEAPONS[k].storm && this.near(i) ? STORM_QUICK : WEAPONS[k].startup; this.enter(i, ST.Throw, p.windup + WEAPONS[k].recovery); return; }
     if (p.dashBuffer > 0) { const fwd = p.dashDir === p.facing; p.dashBuffer = 0; p.crouching = false; this.enter(i, fwd ? ST.Dash : ST.BackDash, fwd ? s.dashFrames : s.backDashFrames); p.vx = p.dashDir * (fwd ? idiv(s.dashDistance, s.dashFrames) : idiv(s.backDashDistance, s.backDashFrames)); return; }
@@ -298,8 +372,8 @@ class DuelSim {
     if (next !== p.state) this.enter(i, next, 0);
   }
   tryAttack(i, stance) {
-    const p = this.f[i];
-    for (const b of ['Heavy', 'Kick', 'Light']) { if (p.buffer[b] <= 0) continue; const m = this.moves.findIndex(v => v.Button === b && v.Stance === stance); if (m < 0) continue; p.buffer[b] = 0; p.connected = false; p.move = m; p.bare = !!this.spec[i].armed && b !== 'Kick' && !this.held(i, 0) && !this.held(i, 1); this.enter(i, ST.Attack, this.moves[m].total); return true; }
+    const p = this.f[i], T = this.table(i); if (this.holding(i)) return false;
+    for (const b of ['Heavy', 'Kick', 'Light']) { if (p.buffer[b] <= 0) continue; const m = T.findIndex(v => v.Button === b && v.Stance === stance); if (m < 0) continue; p.buffer[b] = 0; p.connected = false; p.move = m; p.bare = (this.owner(0) === i || this.owner(1) === i) && b !== 'Kick' && !this.held(i, 0) && !this.held(i, 1); if (!this.swapped && this.spec[i].toss && this.disc.state !== HELD && (b !== 'Kick' || T[m].Lift) && T[m].Level !== 'Low') p.bare = true; this.enter(i, ST.Attack, T[m].total); return true; }
     return false;
   }
   clamp(i) { const l = this.stage.halfWidth - this.spec[i].halfWidth; this.f[i].x = bound(this.f[i].x, -l, l); }
@@ -310,6 +384,7 @@ class DuelSim {
       if (p.y <= 0) { p.y = p.vx = p.vy = 0; if (p.state === ST.AirHit) this.enter(i, ST.Knockdown, this.stage.knockdownFrames); else if (p.state !== ST.Throw) this.enter(i, ST.Land, s.landFrames); }
     } else if (p.state === ST.Walk || p.state === ST.Dash || p.state === ST.BackDash) p.x += p.vx;
     else if (m && p.frame <= m.Startup) p.x += idiv(p.facing * m.Advance, m.Startup);
+    else if (m && m.Rush && this.active(m, p.frame) && !p.connected) p.x += p.facing * idiv(m.Rush, m.Active);
     this.clamp(i);
     if (p.push) {                                                // eases out; what a wall absorbs moves the attacker instead
       const a = Math.abs(p.push) < 6 ? p.push : idiv(p.push, 6) + sgn(p.push), want = p.x + a; p.push -= a; p.x = want; this.clamp(i);
@@ -326,23 +401,24 @@ class DuelSim {
   local(i, b) { const p = this.f[i]; return p.facing > 0 ? [p.x + b[0], p.y + b[1], p.x + b[2], p.y + b[3]] : [p.x - b[2], p.y + b[1], p.x - b[0], p.y + b[3]]; }
   pushBox(i) { const w = this.spec[i].halfWidth; return this.local(i, [-w, 0, w, this.height(i)]); }
   hurtBoxes(i) {
-    const p = this.f[i]; if (p.state >= ST.AirHit && p.state !== ST.Throw) return []; const out = [this.pushBox(i)], m = this.move(i);
+    const p = this.f[i]; if (p.state >= ST.AirHit && p.state <= ST.GetUp) return []; const out = [this.pushBox(i)], m = this.move(i); if (m && m.Lift && this.leaping(m, p.frame)) out[0][1] += m.Lift;
     if (m && p.frame > m.Startup) { const b = this.box(i, m); out.push(this.local(i, [b[0], b[1], b[0] + idiv((b[2] - b[0]) * 3, 4), b[3]])); } return out;
   }
   hitBox(i) { const m = this.move(i); return m && this.active(m, this.f[i].frame) ? this.local(i, this.box(i, m)) : null; }
 
   /* thrown weapons: out until they hit, reach their range or meet the wall; then they fall and lie there until called */
-  weaponBox(k) { const w = this.weapons[k], h = WEAPONS[k].half; return w.state === OUT || w.state === RETURNING ? [w.x - h, w.y - h, w.x + h, w.y + h] : null; }
+  weaponBox(k) { const w = this.weapons[k], h = WEAPONS[k].half; return w.state === OUT || w.state === RETURNING || w.state === HURLED ? [w.x - h, w.y - h, w.x + h, w.y + h] : null; }
   recall() {                                                     // works in any state except while being hit or knocked down
-    this.f.forEach((p, i) => { if (!this.spec[i].armed || (p.state >= ST.Hitstun && p.state <= ST.GetUp)) return; this.weapons.forEach((w, k) => { if (p.throwBuffer[k] > 0 && w.state !== HELD && w.state !== RETURNING) { p.throwBuffer[k] = 0; this.call(w); } }); });
+    this.f.forEach((p, i) => { if (p.state >= ST.Hitstun && p.state <= ST.GetUp) return; this.weapons.forEach((w, k) => { if (this.owner(k) === i && p.throwBuffer[k] > 0 && !this.taken(k) && w.state !== HELD && w.state !== RETURNING) { p.throwBuffer[k] = 0; this.call(w); } }); });
   }
   call(w) { w.hit = w.state === STUCK || !!w.landed; w.state = RETURNING; w.gone = 0; }   // no second damage when pulled out of him, or when a storm weapon already hit on its way out
   release(i, k) { const p = this.f[i], w = this.weapons[k]; Object.assign(w, { state: OUT, dir: p.facing, x: p.x + p.facing * 5000, y: WEAPONS[k].storm && this.near(i) ? Math.min(p.y + HAND, this.f[1 - i].y + this.height(1 - i) - 4000) : p.y + HAND, vx: p.facing * WEAPONS[k].speed, vy: 0, gone: 0, hit: false, landed: false }); w.px = w.x; w.py = w.y; const other = this.weapons[1 - k]; other.wait = Math.max(other.wait, NEXT_WAIT); }
   drop(w, vx, vy = 500) { w.state = FALLING; w.vx = vx; w.vy = vy; }
   moveWeapons() {
-    const i = this.spec.findIndex(s => s.armed); if (i < 0) return; const p = this.f[i], wall = this.stage.halfWidth;
+    if (this.thor() < 0) return; const wall = this.stage.halfWidth;
     this.weapons.forEach((w, k) => {
-      const W = WEAPONS[k]; w.px = w.x; w.py = w.y; if (w.wait > 0) w.wait--; if (w.fresh > 0) w.fresh--;
+      const W = WEAPONS[k], i = this.owner(k), p = this.f[i]; w.px = w.x; w.py = w.y; if (w.wait > 0) w.wait--; if (w.fresh > 0) w.fresh--;
+      if (this.taken(k)) { this.moveTaken(w, k, 1 - i); return; }
       if (w.state === OUT && W.storm) { w.x += w.vx; w.y += w.vy; w.vy = Math.max(0, w.vy - 60); w.gone += W.speed; if (w.gone >= W.range || Math.abs(w.x) >= wall || (w.gone >= STORM_MIN && w.dir * (w.x - this.f[1 - i].x) >= STORM_PAST)) this.call(w); }
       else if (w.state === OUT) { w.x += w.vx; w.gone += W.speed; if (w.gone >= W.range || Math.abs(w.x) >= wall) this.drop(w, Math.abs(w.x) >= wall ? -w.dir * 300 : w.dir * 500); }
       else if (w.state === FALLING) { w.x += w.vx; w.y += w.vy; w.vy -= 80; if (w.y <= W.rest) { w.y = W.rest; w.vx = w.vy = 0; w.state = LYING; w.gone = 0; } }
@@ -352,26 +428,84 @@ class DuelSim {
         const dx = p.x - w.x, dy = p.y + HAND - w.y, d = Math.floor(Math.sqrt(dx * dx + dy * dy)); if (dx) w.dir = sgn(dx); const v = Math.min(W.back, 600 + ++w.gone * W.pull);
         if (d <= Math.max(v, 1500)) { w.state = HELD; w.wait = CATCH_WAIT; w.rushed = false; w.fresh = 12; return; } w.x += idiv(dx * v, d); w.y += idiv(dy * v, d);
       }
-      w.x = bound(w.x, -wall, wall); const box = this.weaponBox(k); if (!box || w.hit || !this.hurtBoxes(1 - i).some(r => overlaps(box, r))) return;
+      w.x = bound(w.x, -wall, wall); const box = this.weaponBox(k); if (box && !W.storm && this.grab(1 - i, w, box)) return;
+      if (!box || w.hit || !this.hurtBoxes(1 - i).some(r => overlaps(box, r))) return;
       w.hit = true; this.applyHit(i, w.state === OUT ? W.out : W.ret, w, k); if (w.state !== OUT) return; const guarded = this.events[this.events.length - 1].guarded;
       if (W.storm) { w.landed = true; if (guarded) w.vy = STORM_LIFT; if (guarded || w.gone > CLOSE) return; }      // cuts through, or glances over him, and flies on
       if (w.gone > CLOSE) { this.drop(w, -w.dir * 350); return; }
-      if (guarded) this.drop(w, -w.dir * 200, BOUNCE); else { const D = this.f[1 - i]; D.push = w.dir * (w.rushed ? RUSHED.push : CLOSE_PUSH[k]); if (w.rushed && D.state === ST.Hitstun) D.duration = RUSHED.stun; w.state = STUCK; w.vx = w.vy = w.gone = 0; }
+      if (guarded) this.drop(w, -w.dir * 200, BOUNCE); else { const D = this.f[1 - i]; D.push = w.dir * (w.rushed ? RUSHED.push : CLOSE_PUSH[k]); if (this.spec[1 - i].weight) D.push = idiv(D.push * this.spec[1 - i].weight, 100); if (w.rushed && D.state === ST.Hitstun) D.duration = RUSHED.stun; w.state = STUCK; w.vx = w.vy = w.gone = 0; }
     });
   }
   applyHit(a, m, w = null, k = -1) {
     const A = this.f[a], d = 1 - a, D = this.f[d], can = (this.neutral(D) || D.state === ST.Blockstun) && (D.held & IN.Guard);
-    let guarded = !!can && !(m.Level === 'Low' && !D.crouching) && !(m.Level === 'Overhead' && D.crouching), inCombo = D.state === ST.Hitstun, air = this.airborne(D), full = this.stage.power ? idiv(m.Damage * this.stage.power[a], 100) : m.Damage, damage = !w && A.bare ? idiv(full, BARE.share) : full, away = w ? w.dir : D.x !== A.x ? sgn(D.x - A.x) : A.facing;
-    if (guarded && w && WEAPONS[k].storm && w.state === OUT && w.gone <= CLOSE) { guarded = false; damage = idiv(damage, 2); }
+    let guarded = !!can && !(m.Level === 'Low' && !D.crouching) && !(m.Level === 'Overhead' && D.crouching), inCombo = D.state === ST.Hitstun, air = this.airborne(D), full = this.stage.power && !m.exact ? idiv(m.Damage * this.stage.power[a], 100) : m.Damage, damage = !w && A.bare ? idiv(full, BARE.share) : full, away = w ? w.dir : D.x !== A.x ? sgn(D.x - A.x) : A.facing;
+    const shield = this.disc.state === HELD && this.bearer() === d ? this.gear.shield : null, storm = !!w && k < SHIELD && WEAPONS[k].storm; if (shield && can) { guarded = !w && m.Level !== 'Low' && D.facing === -away; if (storm) damage = idiv(damage, shield.dull); }
+    if (guarded && storm && w.state === OUT && w.gone <= CLOSE) { guarded = false; damage = idiv(damage, 2); }
     if (w && w.rushed && w.state === OUT) damage = idiv(damage, RUSHED.share);
-    const chip = w && guarded ? (this.stage.power ? idiv(m.Chip * this.stage.power[a], 100) : m.Chip) : 0; if (chip) { D.health = Math.max(0, D.health - chip); if (this.stage.rounds && D.health === 0) guarded = false; }     // a thrown weapon always costs something
+    const chip = w && guarded ? (this.stage.power && !m.exact ? idiv(m.Chip * this.stage.power[a], 100) : m.Chip) : 0; if (chip) { D.health = Math.max(0, D.health - chip); if (this.stage.rounds && D.health === 0) guarded = false; }     // a thrown weapon always costs something
     const steady = D.state === ST.Throw && WEAPONS[D.throwing].storm && D.frame <= D.windup && this.near(d) && !(this.stage.rounds && D.health <= damage);     // hurt, but the throw goes on
-    if (!w) A.connected = true; if (!steady) { D.vx = 0; D.push = away * (guarded ? m.PushBlock : m.PushHit); }
-    if (guarded) this.enter(d, ST.Blockstun, m.Blockstun);
+    if (!w) A.connected = true; if (!steady) { D.vx = 0; D.push = away * (guarded ? m.PushBlock : m.PushHit); if (w && this.spec[d].weight) D.push = idiv(D.push * this.spec[d].weight, 100); }
+    if (guarded && shield) { D.push = away * shield.give; A.push = -away * shield.shove; }
+    if (guarded) this.enter(d, ST.Blockstun, shield ? Math.min(m.Blockstun, shield.stun) : m.Blockstun);
     else { D.health = Math.max(0, D.health - damage); A.combo = inCombo ? A.combo + 1 : 1; if (steady) { /* keeps throwing */ } else if (air || (this.stage.rounds && D.health === 0)) { this.enter(d, ST.AirHit, 0); D.vy = this.stage.airHitPop; D.crouching = false; } else this.enter(d, ST.Hitstun, m.Hitstun); }
-    if (!steady) D.frame = 0; this.advantage = (guarded ? m.Blockstun : m.Hitstun) - (w ? (A.state === ST.Throw || A.state === ST.Attack ? A.duration - A.frame : 0) : m.total - A.frame); this.hitstop = Math.max(this.hitstop, m.Hitstop);
+    if (!steady) D.frame = 0; this.advantage = (guarded ? m.Blockstun : m.Hitstun) - (w ? (A.state === ST.Throw || A.state === ST.Attack || A.state === ST.Toss || A.state === ST.Punt ? A.duration - A.frame : 0) : m.total - A.frame); this.hitstop = Math.max(this.hitstop, m.Hitstop);
     this.events.push({ guarded, attacker: a, move: m, damage: guarded ? chip : damage, weapon: k, away, x: D.x - away * this.spec[d].halfWidth, y: w ? w.y : A.y + idiv(m.box[1] + m.box[3], 2) });
   }
+
+  /* Ironvow. Events with a `kind` are not blows: they only tell the display what happened */
+  tell(kind, i, x = this.f[i].x, y = this.f[i].y) { this.events.push({ kind, who: i, x, y, facing: this.f[i].facing }); }
+  taken(k) { return this.weapons[k].state === CAUGHT || this.weapons[k].state === HURLED; }
+  holding(i) { return !!this.spec[i].hurl && this.weapons[0].state === CAUGHT; }
+  // Mjolnir and the shield change hands once both are at home, whoever asked is free, and the other isn't in the middle of using his
+  exchange() {
+    const B = this.barter, F = this.f; if (B.wait > 0) B.wait--; const i = B.ask.findIndex((n, i) => n > 0 && this.neutral(F[i]) && F[1 - i].state !== ST.Attack && F[1 - i].state < ST.Throw); B.ask = B.ask.map(n => Math.max(0, n - 1));
+    const w = this.weapons[0], d = this.disc; if (i < 0 || B.wait || this.over || w.state !== HELD || d.state !== HELD) return;
+    this.swapped = !this.swapped; B.wait = SWAP.wait; B.ask = [0, 0]; this.asked = [0, 0]; for (const p of F) p.throwBuffer[0] = 0; w.wait = d.wait = SWAP.ready; w.fresh = 0; w.rushed = d.kicked = false; this.hitstop = Math.max(this.hitstop, SWAP.freeze); this.tell('swap', i);
+  }
+  // Mjolnir is on its way to fighter i, or the arm that throws it is already back
+  coming(i) { const T = this.f[1 - i], w = this.weapons[0]; return this.owner(0) === 1 - i && ((w.state === OUT && !w.hit && w.dir === -this.f[i].facing) || (w.state === HELD && T.state === ST.Throw && T.throwing === 0 && T.frame <= T.windup + 1)); }
+  // a trick, if one was asked for and is ready: catching Mjolnir when it is coming, throwing it back, throwing the shield, and kicking it. Thor, when he has the shield, only throws it
+  trick(i) {
+    const p = this.f[i], s = this.spec[i], start = (k, state, frames) => { this.asked[k] = 0; p.crouching = false; this.enter(i, state, frames); return true; };
+    if (this.swapped) return this.asked[0] > 0 && this.disc.state === HELD && !this.disc.wait && start(0, ST.Toss, this.gear.toss.startup + this.gear.toss.recovery);
+    if (this.holding(i)) { if (this.asked[0] > 0 || this.frame - this.weapons[0].since >= s.hurl.limit - s.hurl.late) { this.tell('warn', i); return start(0, ST.Hurl, s.hurl.startup + s.hurl.recovery); } return false; }
+    if (this.asked[1] > 0 && this.disc.state === HELD && !this.disc.wait) return start(1, ST.Toss, s.toss.startup + s.toss.recovery);
+    if (this.asked[0] > 0 && this.coming(i)) return start(0, ST.Catch, s.catch.windup + s.catch.open + s.catch.recovery);
+    return this.asked[0] > 0 && this.disc.state === HELD && !this.disc.wait && start(0, ST.Punt, s.punt.startup + s.punt.recovery);
+  }
+  vowStep() {
+    const i = this.bearer(); if (i < 0 || this.vow() < 0) return; this.asked = this.asked.map(n => Math.max(0, n - 1)); this.moveDisc(i, this.disc.kicked ? this.gear.punt : this.gear.toss);
+    if (this.stage.rounds && this.f.some(p => p.health === 0)) this.endRound();
+  }
+  // his hand closes on Mjolnir: only on its way out from Thor, only from the front, only at the right moment
+  grab(i, w, box) {
+    const p = this.f[i], c = this.spec[i].catch; if (!c || w.state !== OUT || w.hit || p.state !== ST.Catch || p.frame <= c.windup || p.frame > c.windup + c.open || w.dir !== -p.facing || !overlaps(box, this.local(i, [0, 4000, this.spec[i].halfWidth + c.reach, this.spec[i].standHeight]))) return false;
+    w.state = CAUGHT; w.since = this.frame; w.vx = w.vy = 0; w.rushed = false; p.duration = p.frame + c.settle; p.vx = p.push = 0; this.f[1 - i].throwBuffer[0] = 0; this.hitstop = Math.max(this.hitstop, 7); this.tell('caught', i, w.x, w.y); return true;
+  }
+  hurl(i) { const p = this.f[i], w = this.weapons[0], h = this.spec[i].hurl; if (w.state !== CAUGHT || this.frame - w.since > h.limit) return; Object.assign(w, { state: HURLED, dir: p.facing, x: p.x + p.facing * 6000, y: h.height, vx: p.facing * h.speed, vy: 0, gone: 0, hit: false, landed: true }); this.tell('hurl', i, w.x, w.y); }
+  // his shield leaves his arm and always comes home by itself. Until then his guard is an ordinary one and his shield blows are short and weak
+  toss(i, t) { const p = this.f[i], kicked = t === this.gear.punt; if (this.over) return; const x = p.x + p.facing * (t.from || 6000); Object.assign(this.disc, { state: OUT, x, y: t.height, px: x, py: t.height, v: t.speed, dir: p.facing, gone: 0, hit: false, kicked }); this.tell(kicked ? 'punt' : 'toss', i, x, t.height); }
+  turn(d) { d.state = RETURNING; d.gone = 0; }
+  moveDisc(i, t) {
+    const d = this.disc, p = this.f[i], wall = this.stage.halfWidth; d.px = d.x; d.py = d.y; if (d.wait > 0) d.wait--; if (d.state === HELD) return;
+    if (d.state === OUT) { d.x += d.dir * d.v; d.v -= t.drag; if (d.v <= 0 || Math.abs(d.x) >= wall) this.turn(d); }
+    else {
+      const dx = p.x - d.x, dy = p.y + this.gear.toss.height - d.y, far = Math.floor(Math.sqrt(dx * dx + dy * dy)), v = Math.min(t.back, 600 + ++d.gone * t.pull); if (dx) d.dir = sgn(dx);
+      if (far <= Math.max(v, 4000)) { d.state = HELD; d.wait = t.wait; this.tell('shieldback', i, d.x, d.y); return; } d.x += idiv(dx * v, far); d.y += idiv(dy * v, far);
+    }
+    d.x = bound(d.x, -wall, wall); if (d.hit || !this.hurtBoxes(1 - i).some(r => overlaps(this.discBox(), r))) return;
+    const out = d.state === OUT; d.hit = true; this.applyHit(i, out ? t.out : t.ret, d, SHIELD); if (out) this.turn(d);
+  }
+  discBox() { const d = this.disc, h = IRONVOW.toss.half; return d.state === HELD ? null : [d.x - h, d.y - h, d.x + h, d.y + h]; }
+  // Mjolnir in his hand, or flying back at Thor. `landed` stops it from hurting anyone on its way home
+  moveTaken(w, k, i) {
+    const p = this.f[i], h = this.spec[i].hurl, T = this.f[1 - i];
+    if (w.state === CAUGHT) { w.x = p.x + p.facing * 5000; w.y = p.y + HAND; if ((p.state >= ST.AirHit && p.state <= ST.GetUp) || this.frame - w.since >= h.limit) { w.landed = true; this.drop(w, p.facing * 200); this.tell('dropped', i, w.x, w.y); } return; }
+    w.x += w.vx; w.gone += h.speed; const wall = this.stage.halfWidth, edge = Math.abs(w.x) >= wall; w.x = bound(w.x, -wall, wall);
+    if (this.hurtBoxes(1 - i).some(r => overlaps(this.weaponBox(k), r))) { this.applyHit(i, h.hit, w, k); this.call(w); } else if (edge || w.gone >= WEAPONS[k].range || w.dir * (w.x - T.x) >= h.past) this.call(w);
+  }
+  // the round is decided: Mjolnir is Thor's again, and the shield comes home
+  endRound() { this.over = true; this.weapons.forEach((w, k) => { if (this.taken(k)) { w.landed = true; this.call(w); } }); if (this.disc.state !== HELD) { this.disc.hit = true; if (this.disc.state === OUT) this.turn(this.disc); } }
 }
 const DUMMIES = ['Stand', 'Crouch', 'Jump', 'Guard standing', 'Guard crouching', 'Attack every second'];
 const dummyInput = (mode, sim) => [0, IN.Down, IN.Up, IN.Guard, IN.Guard | IN.Down, sim.frame % 60 === 0 ? IN.Heavy : 0][mode];
@@ -383,30 +517,48 @@ function frameFighters(sim, tanX, aspect, near = 480, margin = 130) {
 /*SIM-END*/
 
 /* ============================================================================
-   COMPUTER OPPONENT - presses the same buttons a player would. It sees Thor as he was `react`
+   COMPUTER OPPONENT - presses the same buttons a player would. It sees the other fighter as he was `react`
    frames ago, so it can be surprised, and it never reads the player's keys.
    ========================================================================== */
 /*AI-BEGIN*/
-const LEVELS = {   // gap: pause between decisions in frames; guard, punish, antiAir, follow: chance to do the right thing; attack: chance to attack when in reach; power: his damage in percent; learn: how much each hit taken raises its guard
-  easy: { power: 80, react: 28, gap: [26, 60], guard: .25, punish: .2, antiAir: .15, follow: .1, learn: .05, attack: .4 },
-  normal: { power: 105, react: 18, gap: [12, 32], guard: .55, punish: .5, antiAir: .4, follow: .4, learn: .12, attack: .6 },
-  hard: { power: 130, react: 11, gap: [4, 14], guard: .85, punish: .85, antiAir: .75, follow: .8, learn: .2, attack: .75 },
+const LEVELS = {   // gap: pause between decisions in frames; guard, punish, antiAir, follow: chance to do the right thing; attack: chance to attack when in reach; power: his damage in percent; learn: how much each hit taken raises its guard; catch: chance that Ironvow tries to catch a hammer he sees coming; aim: how many frames he may be off
+  easy: { power: 80, react: 28, gap: [26, 60], guard: .25, punish: .2, antiAir: .15, follow: .1, learn: .05, attack: .4, catch: .2, aim: 9 },
+  normal: { power: 105, react: 18, gap: [12, 32], guard: .55, punish: .5, antiAir: .4, follow: .4, learn: .12, attack: .6, catch: .5, aim: 6 },
+  hard: { power: 130, react: 11, gap: [4, 14], guard: .85, punish: .85, antiAir: .75, follow: .8, learn: .2, attack: .75, catch: .85, aim: 3 },
 };
+const TRADE = [900, 1900];      // frames between two exchanges the computer asks for
 class Brain {
   constructor(me, level, rnd = Math.random) { this.me = me; this.L = LEVELS[level]; this.rnd = rnd; this.reset(); }
-  reset() { this.past = []; this.queue = []; this.wait = 20; this.wary = 0; this.stunned = this.cover = false; this.seenAttack = false; this.seenAir = false; this.seenWeapon = [false, false]; this.links = 0; }
+  reset() { this.past = []; this.queue = []; this.wait = 20; this.wary = 0; this.stunned = this.cover = false; this.seenAttack = false; this.seenAir = false; this.seenWeapon = [false, false, false]; this.seenAim = false; this.links = 0; this.was = false; this.trade = 0; }
   chance(p) { return this.rnd() < p; }
   between(a, b) { return a + Math.floor(this.rnd() * (b - a + 1)); }
   do(...steps) { this.queue = steps.map(([bits, frames]) => ({ bits, frames })); }      // [buttons, frames] one after the other
   attack(button, low) { const d = low ? IN.Down : 0; this.do([d, 1], [d | button, 2], [d, 4]); this.wait = this.between(...this.L.gap); }
   choose(list) { let n = this.rnd() * list.reduce((a, o) => a + o[0], 0); for (const o of list) if ((n -= o[0]) <= 0) return o[1](); }
+  // what he can see of the other fighter now; he acts on it `react` frames later
+  look(sim) {
+    const me = this.me, o = sim.f[1 - me]; if (sim.swapped !== this.was) { this.was = sim.swapped; this.queue = []; }
+    this.past.push({ x: o.x, y: o.y, vy: o.vy, state: o.state, frame: o.frame, move: sim.move(1 - me), crouching: o.crouching, throwing: o.throwing, windup: o.windup, ready: sim.weapons.map((w, k) => sim.held(1 - me, k) ? w.wait : -1),
+      thrown: [...sim.weapons.map((w, k) => sim.owner(k) === me ? w.state === HURLED : w.state === OUT || w.state === RETURNING), sim.disc.state !== HELD && sim.bearer() !== me] });
+    if (this.past.length > this.L.react + 1) this.past.shift(); return this.past[0];
+  }
+  // Thor and Ironvow: now and then he exchanges weapons himself
+  barter(sim) { if (sim.thor() < 0 || sim.vow() < 0) return false; if (!this.trade) this.trade = sim.frame + this.between(...TRADE); if (sim.frame < this.trade) return false; this.trade = 0; this.do([IN.Swap, 2], [0, 10]); return true; }
+  // throwing whatever he has, and calling Mjolnir back when it lies on the floor
+  sling(sim, gap) {
+    const me = this.me, L = this.L, ready = k => sim.held(me, k) && !sim.weapons[k].wait, lying = sim.owner(0) === me && sim.weapons[0].state === LYING, catcher = !!sim.spec[1 - me].catch && !sim.swapped, send = bit => { this.do([bit, 2], [0, 26]); return true; };
+    if (lying && this.chance(L.follow)) { this.do([IN.Hammer, 2], [0, 4]); return true; }
+    if (gap < 170 || !this.chance(L.attack * (gap > 300 ? .6 : .3))) return false;
+    if ((ready(0) || (sim.swapped && sim.bearer() === me && sim.disc.state === HELD && !sim.disc.wait)) && this.chance(catcher ? (1 - L.punish) * .5 : .6)) return send(IN.Hammer);      // the better he plays, the less he feeds it to Ironvow
+    return ready(1) ? send(IN.Axe) : false;
+  }
+  special() { return false; }      // what only this fighter can do, tried before an ordinary decision
   input(sim) {
     const p = sim.f[this.me], o = sim.f[1 - this.me], L = this.L;
-    this.past.push({ x: o.x, y: o.y, vy: o.vy, state: o.state, frame: o.frame, move: sim.move(1 - this.me), crouching: o.crouching, thrown: sim.weapons.map(w => w.state === OUT || w.state === RETURNING) });
-    if (this.past.length > L.react + 1) this.past.shift(); const seen = this.past[0], gap = Math.abs(seen.x - p.x) / UNITS, to = o.x > p.x ? IN.Right : IN.Left, back = to ^ (IN.Left | IN.Right);
+    const seen = this.look(sim), gap = Math.abs(seen.x - p.x) / UNITS, to = o.x > p.x ? IN.Right : IN.Left, back = to ^ (IN.Left | IN.Right);
     // each hit makes it warier for a while; coming out of a hit it may have its guard up, and after a block it may strike back
     this.wary = Math.max(0, this.wary - .004); const guard = Math.min(.95, L.guard + this.wary * L.learn);
-    for (const e of sim.events) if (e.attacker !== this.me) { if (!e.guarded) this.wary = Math.min(3, this.wary + 1); this.queue = []; this.links = 0; this.stunned = true; this.blocked = e.guarded; this.cover = e.guarded || this.chance(guard); }
+    for (const e of sim.events) if (!e.kind && e.attacker !== this.me) { if (!e.guarded) this.wary = Math.min(3, this.wary + 1); this.queue = []; this.links = 0; this.stunned = true; this.blocked = e.guarded; this.cover = e.guarded || this.chance(guard); }
     if (p.state === ST.Blockstun) return IN.Guard;
     if (p.state >= ST.Hitstun && p.state <= ST.GetUp) return this.cover ? IN.Guard : 0;
     if (this.stunned) {
@@ -420,10 +572,11 @@ class Brain {
     if (swing && !this.seenAttack && free && this.chance(guard)) this.do([IN.Guard | (seen.move.Level === 'Low' && this.chance(L.guard) ? IN.Down : 0), this.between(14, 24)]);
     if (air && !this.seenAir && free) { if (this.chance(L.antiAir) && gap < 170) this.attack(IN.Heavy, true); else if (this.chance(guard)) this.do([IN.Guard, 22]); }
     if (seen.state === ST.Throw && !this.seenThrow && free) { if (this.chance(guard)) this.do([IN.Guard, 30]); }
+    const aim = seen.state === ST.Hurl || seen.state === ST.Toss || seen.state === ST.Punt; if (aim && !this.seenAim && free && this.chance(guard)) this.do([IN.Guard, 42]); this.seenAim = aim;
     seen.thrown.forEach((t, k) => { if (t && !this.seenWeapon[k] && free && this.chance(guard * .9)) this.do([IN.Guard, 24]); this.seenWeapon[k] = t; });
     this.seenAttack = swing; this.seenAir = air; this.seenThrow = seen.state === ST.Throw;
     // an opening: he knows how long a swing lasts, so he can tell when it is about to end
-    const est = seen.frame + L.react, open = (seen.state === ST.Attack && seen.y === 0 && seen.move && est > seen.move.Startup + seen.move.Active && est < seen.move.total + 4) || (seen.state === ST.Throw && est > 20);
+    const est = seen.frame + L.react, open = (seen.state === ST.Attack && seen.y === 0 && seen.move && est > seen.move.Startup + seen.move.Active && est < seen.move.total + 4) || ((seen.state === ST.Throw || seen.state === ST.Toss) && est > 20) || (seen.state === ST.Punt && est > 28);
     if (!open) this.punished = false;
     else if (!this.punished && gap < 225 && sim.neutral(p) && (!this.queue.length || this.queue[0].bits & IN.Guard)) { this.punished = true; if (this.chance(L.punish)) { this.queue = []; this.attack(gap < 175 ? IN.Kick : IN.Heavy, gap < 175); } }
     // Thor has nothing ready to throw: rush in and swing
@@ -435,12 +588,70 @@ class Brain {
     this.links = 0;
     if (this.wait-- > 0) return gap > 210 ? to : 0;
     if (gap < 300 && this.chance(guard) && (seen.state === ST.Attack || seen.state === ST.Throw)) { this.do([IN.Guard, 12]); return IN.Guard; }     // never walk into a swing
+    if (this.special(sim, gap)) return 0;
     const dash = ready ? .3 : 3;
     this.wait = this.between(...L.gap); const rest = () => {}, jumpIn = () => this.do([to | IN.Up, 3], [0, 21], [IN.Heavy, 2], [0, 14]);
     if (gap > 330) this.choose([[5, () => this.do([to, 24])], [dash, () => this.do([to | IN.Dash, 2], [0, 22])], [1, rest]]);
     else if (gap > 200) this.choose([[4, () => this.do([to, 14])], [dash * .6, () => this.do([to | IN.Dash, 2], [0, 22])], [L.attack * 1.5, jumpIn], [gap < 225 ? 2 : 0, () => this.attack(IN.Heavy)], [1, () => this.do([IN.Guard, 18])], [1, () => this.do([back, 14])], [.5, rest]]);
     else if (this.chance(L.attack)) this.choose([[3, () => this.attack(IN.Kick, gap < 165)], [2.5, () => this.attack(IN.Heavy)], [2, () => this.attack(IN.Kick)], [gap < 140 ? 3 : 0, () => this.attack(IN.Light, seen.crouching)]]);
     else this.choose([[3, () => this.do([IN.Guard, this.between(14, 30)])], [2, () => this.do([back, 16])], [1, () => this.do([back | IN.Dash, 2], [0, 24])], [1, rest]]);
+    return 0;
+  }
+}
+/* Thor: the same fighter, who also throws both weapons, and calls Mjolnir back when it lies on the floor. */
+class ThunderBrain extends Brain {
+  special(sim, gap) { return this.barter(sim) || this.sling(sim, gap); }
+}
+/* Ironvow: the same delayed eyes and the same dice, other habits. He walks forward behind his shield. While he has Mjolnir instead, he fights like the others. */
+class VowBrain extends Brain {
+  reset() { super.reset(); this.wait = 4; this.seenThrow = false; this.grip = 0; this.habit = [0, 0]; this.guessed = [false, false]; this.due = null; }
+  special(sim, gap) { return this.barter(sim) || this.sling(sim, gap); }
+  input(sim) {
+    if (sim.swapped) { this.due = null; return super.input(sim); }
+    const me = this.me, p = sim.f[me], L = this.L, s = sim.spec[me];
+    const seen = this.look(sim), gap = Math.abs(seen.x - p.x) / UNITS, to = seen.x > p.x ? IN.Right : IN.Left, back = to ^ (IN.Left | IN.Right), free = sim.neutral(p), holding = sim.holding(me);
+    this.wary = Math.max(0, this.wary - .004); const guard = Math.min(.95, L.guard + this.wary * L.learn), T = IN.Hammer;
+    for (const e of sim.events) {
+      if (e.kind) { if (e.kind === 'caught') { this.queue = []; this.grip = this.between(10, 55); } continue; }
+      if (e.attacker !== me) { if (!e.guarded) this.wary = Math.min(3, this.wary + 1); this.queue = []; this.links = 0; this.stunned = true; this.blocked = e.guarded; this.cover = e.guarded || this.chance(guard); }
+    }
+    if (p.state === ST.Blockstun) return IN.Guard; if (p.state >= ST.Hitstun && p.state <= ST.GetUp) return this.cover ? IN.Guard : 0;
+    if (this.stunned) {
+      this.stunned = false; this.wait = this.between(2, 8);
+      if (this.blocked && this.chance(L.punish) && gap < 200) this.attack(gap < 160 ? IN.Light : IN.Kick); else if (this.cover) this.do([IN.Guard, this.between(8, 18)]);
+    }
+    // defence: one roll of the dice for each thing he notices
+    const swing = seen.state === ST.Attack && seen.y === 0 && !!seen.move && gap < 250 && seen.frame <= seen.move.Startup + seen.move.Active, air = seen.y > 0 && gap < 230 && seen.vy < 200, thrown = seen.state === ST.Throw && seen.frame <= seen.windup + 1;
+    if (swing && !this.seenAttack && free && this.chance(guard)) this.do([IN.Guard | (seen.move.Level === 'Low' && this.chance(L.guard) ? IN.Down : 0), this.between(14, 24)]);
+    if (air && !this.seenAir && free && !holding) { if (this.chance(L.antiAir) && gap < 165) this.attack(IN.Light); else if (this.chance(guard)) this.do([IN.Guard, 22]); }
+    // he saw the arm go back, or knows from habit that it soon will, and works out when the weapon will arrive
+    const lead = (k, start) => start + 1 + Math.max(0, idiv(Math.floor(gap * UNITS) - 5000 - s.halfWidth - WEAPONS[k].half, WEAPONS[k].speed)), answer = (k, eta) => {
+      if (k === 0) { if (this.chance(L.catch)) this.do([IN.Guard, Math.max(1, eta - s.catch.windup - 6 + this.between(-L.aim, L.aim))], [T, 2], [0, 20]); }
+      else if (this.chance(guard)) this.do([IN.Guard, 34]);
+    };
+    if (thrown && !this.seenThrow) { this.habit[seen.throwing] = Math.min(4, this.habit[seen.throwing] + 1); if (!holding && !this.guessed[seen.throwing]) this.due = [seen.throwing, sim.frame + lead(seen.throwing, seen.windup) - seen.frame - L.react]; }
+    if (this.due && this.due[1] <= sim.frame) this.due = null; if (this.due && free) { const [k, at] = this.due; this.due = null; answer(k, at - sim.frame); }
+    this.habit = this.habit.map(h => Math.max(0, h - .003));
+    seen.ready.forEach((wait, k) => {      // a player who throws whenever he can gives the moment away
+      if (wait < 0) { this.guessed[k] = false; return; } if (this.habit[k] < 2 || this.guessed[k] || !free || holding || gap < 200) return;
+      const W = WEAPONS[k], quick = W.storm && gap * UNITS <= STORM_NEAR, start = quick ? 0 : Math.max(0, wait - L.react); if (start > 14) return; this.guessed[k] = true; if (this.chance(L.punish)) answer(k, lead(k, start + (quick ? STORM_QUICK : W.startup)));
+    });
+    this.seenAttack = swing; this.seenAir = air; this.seenThrow = thrown;
+    // an opening: a swing or a throw is about to end
+    const est = seen.frame + L.react, open = (seen.state === ST.Attack && seen.y === 0 && seen.move && est > seen.move.Startup + seen.move.Active && est < seen.move.total + 3) || (seen.state === ST.Throw && est > seen.windup + 4);
+    if (!open) this.punished = false;
+    else if (!this.punished && free && !holding && gap < 330 && (!this.queue.length || this.queue[0].bits & IN.Guard)) { this.punished = true; if (this.chance(L.punish)) { this.queue = []; this.attack(gap < 165 ? IN.Light : IN.Kick); } }
+    if (this.queue.length) { const q = this.queue[0], bits = q.bits; if (--q.frames <= 0) this.queue.shift(); return bits; }
+    if (!free) return 0; this.links = 0; const bold = [0, 1].some(k => this.habit[k] >= 1.5 && seen.ready[k] < 0) && this.chance(L.punish); if (bold) this.wait = Math.min(this.wait, 1);      // the other's favourite weapon is away: go
+    if (holding) { if (--this.grip > 0) return gap < 230 ? IN.Guard : 0; this.do([T, 2], [0, 10]); return 0; }
+    const near = 175, fling = sim.disc.state === HELD && !sim.disc.wait ? L.attack * 2.5 : 0, toss = () => this.chance(.6) ? this.do([IN.Axe, 2], [0, 30]) : this.do([T, 2], [0, 44]); if (this.wait-- > 0) return gap > near + 20 ? to : IN.Guard;
+    if (gap < 260 && (seen.state === ST.Attack || seen.state === ST.Throw) && this.chance(guard)) { this.do([IN.Guard, 12]); return IN.Guard; }
+    if (this.barter(sim)) return 0;
+    this.wait = this.between(...L.gap); const hold = () => this.do([IN.Guard, this.between(12, 26)]);
+    if (bold && gap > near) gap < 340 ? this.attack(IN.Kick) : this.do([to | IN.Dash, 2], [0, 24]); else if (gap > 300) this.choose([[5, () => this.do([to, 22])], [2, () => this.do([to | IN.Dash, 2], [0, 24])], [gap < 380 ? L.attack * 3 : 0, () => this.attack(IN.Kick)], [gap < 620 ? fling * 1.6 : 0, toss], [1, hold]]);
+    else if (gap > near) this.choose([[3, () => this.do([to, 12])], [L.attack * 3, () => this.attack(IN.Kick)], [gap < 210 ? 2 : 0, () => this.attack(IN.Heavy)], [gap < 195 ? L.attack * 2 : 0, () => this.attack(IN.Heavy, true)], [1.5, hold], [gap > 220 ? fling : 0, toss]]);
+    else if (bold || this.chance(L.attack)) this.choose([[3, () => this.attack(IN.Light)], [2.5, () => this.attack(IN.Heavy, true)], [1.5, () => this.attack(IN.Kick, true)], [1.5, () => this.attack(IN.Light, true)], [1, () => this.attack(IN.Heavy)]]);
+    else this.choose([[4, hold], [1, () => this.do([back, 14])], [1, () => {}]]);
     return 0;
   }
 }
@@ -561,6 +772,12 @@ const PAL = {
   frost: { c: 0x3f78b0, r: .55, b: .8 }, frostD: { c: 0x1f4470, r: .6, b: .9 }, ice: { c: 0x6fbdf0, r: .12, m: .1, e: .12, b: .3 }, iceG: { c: 0x2fa4ff, r: .1, e: 1.1, b: .2 },
   hide: { c: 0x37414e, r: .95, b: 1 }, coal: { c: 0xff5a14, r: .9, e: 2.2, b: 1 },
 };
+// Ironvow's, kept apart from the list above
+Object.assign(PAL, {
+  fair: { c: 0xc4aaa6, r: .6, b: .12 }, fairD: { c: 0x8c6a62, r: .6, b: .12 }, blond: { c: 0xc9b25e, r: .6, b: .4 }, blondL: { c: 0xf0e2a0, r: .55, b: .35 }, blondD: { c: 0x86703a, r: .65, b: .4 }, jet: { c: 0x15120f, r: .62, b: .5 }, lip: { c: 0x94605e, r: .5 }, iris: { c: 0x35d9c4, r: .3, e: 1.1 },
+  suit: { c: 0x1c3a78, r: .66, b: .4 }, suitL: { c: 0x2c5aa8, r: .5, b: .3 }, suitD: { c: 0x11224a, r: .7, b: .35 }, panel: { c: 0x1a56b8, r: .36, m: .3, b: .2 }, beaten: { c: 0xcb7440, r: .33, m: .95, b: .55 },
+  cloth: { c: 0x1b4fa0, r: .92, b: .7 }, clothD: { c: 0x103370, r: .95, b: .8 }, plate: { c: 0x445a75, r: .42, m: .35, b: .1 }, plateD: { c: 0x2c3d54, r: .46, m: .35, b: .1 }, seam: { c: 0x1fd9c2, r: .4, e: 2.3 },
+});
 const _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _up = V(0, 1, 0);
 class Builder {
   constructor() { this.list = []; }
@@ -799,7 +1016,7 @@ function setArena(name) {
 }
 const camLook = V(), camPos = V(0, 9, 12);
 /* ============================================================================
-   RIG - one jointed skeleton shared by both fighters.
+   RIG - one jointed skeleton shared by all fighters.
    Characters face +Z, so their right hand is on -X. Limbs use two-bone IK.
    A pose is a flat array; attacks are key poses blended along arcs.
    ========================================================================== */
@@ -944,7 +1161,7 @@ function thorParts() {
 }
 
 /* ---------- weapons: +Y runs from hand to head, +Z is the striking direction ---------- */
-function hammerGeo() {
+function hammerGeo(glow = PAL.blueGlow) {
   const b = new Builder(), HY = .4;
   b.add(G.cyl(.028, .034, .5, 10), PAL.leatherD, { p: [0, .1, 0] }); for (let i = 0; i < 8; i++) b.add(G.tor(.034, .009, 10), PAL.leather, { p: [0, -.09 + i * .045, 0], r: [Math.PI / 2 + .25, 0, 0] });
   b.add(G.sph(.045, 10), PAL.gold, { p: [0, -.16, 0] }).add(G.tor(.035, .009, 12), PAL.gold, { p: [0, -.215, 0] }).add(G.cyl(.055, .042, .07, 12), PAL.gold, { p: [0, .275, 0] });
@@ -955,8 +1172,8 @@ function hammerGeo() {
   const head = G.loft(sec, 20, 4.5); head.rotateX(Math.PI / 2); { const p = head.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, -p.getY(i)); head.index.array.reverse(); head.computeVertexNormals(); }
   b.add(head, PAL.iron, { p: [0, HY, 0], c: 0x7d8797 });
   for (const t of [-.93, .93, -.34, .34]) { const g = G.loft([[-.014, W(t) + .009, H(t) + .009], [.014, W(t) + .009, H(t) + .009]], 20, 4.5); b.add(g, Math.abs(t) > .5 ? PAL.gold : PAL.ironD, { p: [0, HY + Y(t), t * L], r: [Math.PI / 2, 0, 0] }); }
-  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const pts = []; for (let i = 0; i <= 40; i++) { const t = (i / 40 * 2 - 1) * .84, ph = t * 9 + k * TAU / 3; pts.push(V(s * (W(t) + .004 + .005 * Math.sin(ph * 2)), HY + Y(t) + Math.sin(ph) * H(t) * .6, t * L)); } b.add(G.tube(pts, .0075, 64, 4), PAL.blueGlow); }
-  const ring = []; for (let i = 0; i < 48; i++) { const a = i / 48 * TAU, q = .062 + .022 * Math.cos(a * 4); ring.push(V(Math.cos(a) * q, HY + H(0) + .004, Math.sin(a) * q)); } b.add(G.tube(ring, .007, 72, 4, true), PAL.blueGlow);
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const pts = []; for (let i = 0; i <= 40; i++) { const t = (i / 40 * 2 - 1) * .84, ph = t * 9 + k * TAU / 3; pts.push(V(s * (W(t) + .004 + .005 * Math.sin(ph * 2)), HY + Y(t) + Math.sin(ph) * H(t) * .6, t * L)); } b.add(G.tube(pts, .0075, 64, 4), glow); }
+  const ring = []; for (let i = 0; i < 48; i++) { const a = i / 48 * TAU, q = .062 + .022 * Math.cos(a * 4); ring.push(V(Math.cos(a) * q, HY + H(0) + .004, Math.sin(a) * q)); } b.add(G.tube(ring, .007, 72, 4, true), glow);
   return b.build();
 }
 function axeGeo() {
@@ -975,7 +1192,7 @@ function axeGeo() {
 }
 function meshRig(rig, P, mat) {
   const att = (n, g) => { const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.customDepthMaterial = mat.userData.depth; n.add(m); };
-  att(rig.hips, P.hips); att(rig.chest, P.chest); att(rig.head, P.head); for (const s of 'RL') for (const k of ['ua', 'fa', 'th', 'sn', 'ft']) att(rig[k + s], P[k]);
+  att(rig.hips, P.hips); att(rig.chest, P.chest); att(rig.head, P.head); for (const s of 'RL') for (const k of ['ua', 'fa', 'th', 'sn', 'ft']) att(rig[k + s], P[k + s] || P[k]);
 }
 /* ---------- Hrimgar's body ---------- */
 function hrimgarParts() {
@@ -1001,10 +1218,119 @@ function hrimgarParts() {
   b.add(G.loft([[.38, .07, .07], [.52, .15, .15], [.8, .2, .19], [1.02, .17, .18], [1.14, .06, .06]], 7), PAL.ice).add(G.loft([[.5, .09, .09], [.8, .13, .13], [1.05, .1, .1]], 6), PAL.iceG); for (let i = 0; i < 17; i++) { const a = i * 2.4, y = .55 + (i / 17) * .5; shard([Math.cos(a) * .13, y, Math.sin(a) * .13], [Math.cos(a), rr(-.1, .5), Math.sin(a)], rr(.14, .25), .05); } P.club = b.build();
   return P;
 }
+/* ---------- Ironvow: a navy suit under bright blue plates with beaten copper edges, one heavy shoulder and a torn half-cape ---------- */
+// a plate that follows a loft's sections from angle a0 to a1 (front is PI / 2, his right side PI), standing `lift` off it, with a copper edge. Sections run upwards; an angle may be a list, one for each section
+function shell(b, sec, a0, a1, lift, mat, rim = PAL.beaten, edge = .0065, n = 10, pw = 2) {
+  const at = (j, i, l) => { const [y, rx, rz, cx = 0, cz = 0] = sec[j], a = lerp(a0[j] ?? a0, a1[j] ?? a1, i / n), c = Math.cos(a), s = Math.sin(a), k = (Math.abs(c) ** pw + Math.abs(s) ** pw) ** (-1 / pw); return V(cx + c * k * (rx + l), y, cz + s * k * (rz + l)); }, R = sec.length, pos = [], idx = [], side = [];
+  for (let j = 0; j < R; j++) for (let i = 0; i <= n; i++) pos.push(...at(j, i, lift).toArray());
+  for (let j = 0; j < R - 1; j++) for (let i = 0; i < n; i++) { const p = j * (n + 1) + i, q = p + 1, u = p + n + 1, v = u + 1; idx.push(p, u, q, q, u, v); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); b.add(g, mat);
+  const loop = []; for (let i = 0; i < n; i++) loop.push([0, i]); for (let j = 0; j < R - 1; j++) loop.push([j, n]); for (let i = n; i > 0; i--) loop.push([R - 1, i]); for (let j = R - 1; j > 0; j--) loop.push([j, 0]);
+  loop.forEach(([j, i], k) => { const [j2, i2] = loop[(k + 1) % loop.length], A = at(j, i, lift), B = at(j2, i2, lift), C = at(j, i, -.012), D = at(j2, i2, -.012); for (const t of [[A, B, C], [B, D, C], [A, C, B], [B, C, D]]) for (const p of t) side.push(p.x, p.y, p.z); });
+  const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(side, 3)); w.computeVertexNormals(); b.add(w, mat);
+  if (rim) { const c = new THREE.CurvePath(), P = loop.map(([j, i]) => at(j, i, lift)); P.forEach((p, k) => c.add(new THREE.LineCurve3(p, P[(k + 1) % P.length]))); b.add(new THREE.TubeGeometry(c, P.length * 2, edge, 5, true), rim); }
+}
+function ironvowParts() {
+  const r = seeded(77), rr = (a, b) => a + r() * (b - a), P = { cape: true }, F = Math.PI / 2; let b = new Builder();
+  const band = (y0, y1, rx, rz, mat, seg = 22) => b.add(G.loft([[y0, rx - .008, rz - .008], [y0 + .008, rx, rz], [y1 - .008, rx, rz], [y1, rx - .008, rz - .008]], seg), mat);
+  // hips: suit, layered hip plates, and a belt closed by his emblem: a copper knot of three interlocking links
+  const hip = [[-.2, .2, .175], [-.12, .25, .2], [0, .252, .2], [.12, .236, .188]]; b.add(G.loft(hip, 26), PAL.suit); band(-.012, .058, .268, .214, PAL.suitD, 28); band(-.018, -.006, .272, .218, PAL.beaten, 28); band(.052, .064, .27, .216, PAL.beaten, 28);
+  for (const s of [-1, 1]) shell(b, [[-.2, .222, .19], [-.12, .256, .206], [-.02, .264, .21]], s > 0 ? -.55 : Math.PI - .45, s > 0 ? .45 : Math.PI + .55, .018, PAL.panel);
+  b.add(G.cyl(.072, .076, .03, 6), PAL.suitD, { p: [0, .022, .222], r: [F, 0, 0] }); for (let i = 0; i < 3; i++) { const a = F + i / 3 * TAU; b.add(G.tor(.036, .0095, 22), PAL.beaten, { p: [Math.cos(a) * .027, .022 + Math.sin(a) * .027, .246], r: [Math.cos(a + F) * .34, Math.sin(a + F) * .34, 0] }); }
+  P.hips = b.build();
+  // chest: a broad, tapered torso
+  const C = [[-.13, .232, .185], [-.02, .24, .19], [.08, .272, .204], [.2, .326, .228], [.32, .362, .236], [.42, .335, .21], [.5, .2, .16], [.55, .135, .13]]; b = new Builder(); b.add(G.loft(C, 30), PAL.suit); const row = (y0, y1) => { const at = y => { let k = 1; while (k < C.length - 1 && C[k][0] < y) k++; const A = C[k - 1], B = C[k], t = (y - A[0]) / (B[0] - A[0]); return [y, lerp(A[1], B[1], t), lerp(A[2], B[2], t)]; }; return [at(y0), ...C.filter(c => c[0] > y0 + .01 && c[0] < y1 - .01), at(y1)]; };
+  for (const s of [-1, 1]) {
+    shell(b, row(.21, .425), s > 0 ? F - 1.02 : F + .07, s > 0 ? F - .07 : F + 1.02, .024, PAL.panel);                    // breast
+    shell(b, row(.105, .19), s > 0 ? F - .8 : F + .06, s > 0 ? F - .06 : F + .8, .016, PAL.suitL, null); shell(b, row(.015, .09), s > 0 ? F - .72 : F + .06, s > 0 ? F - .06 : F + .72, .014, PAL.suitL, null); shell(b, row(-.075, 0), s > 0 ? F - .64 : F + .06, s > 0 ? F - .06 : F + .64, .012, PAL.suitL, null);
+    shell(b, row(-.09, .17), s > 0 ? -.45 : Math.PI - .5, s > 0 ? .5 : Math.PI + .45, .017, PAL.panel);                     // flank
+    shell(b, row(.14, .43), s > 0 ? -F + .08 : -F - 1.0, s > 0 ? -F + 1.0 : -F - .08, .022, PAL.panel);                     // shoulder blade
+  }
+  for (let i = 0; i < 5; i++) b.add(G.box(.05, .05, .03, .01), i % 2 ? PAL.suitL : PAL.suitD, { p: [0, -.08 + i * .062, -.2 - Math.max(0, i - 1) * .011] });
+  // a high collar open at the throat, and the clasp and roll of cloth that carry the cape
+  shell(b, [[.505, .186, .16, 0, -.004], [.54, .166, .15, 0, -.006], [.615, .158, .146, 0, -.012]], F + .5, F + TAU - .5, .008, PAL.suitL, PAL.beaten, .006, 24);
+  b.add(G.tube([V(.17, .43, .2), V(.3, .475, .11), V(.36, .485, -.02), V(.27, .5, -.15), V(.1, .485, -.235), V(-.1, .42, -.262)], .036, 28, 8), PAL.cloth).add(G.tube([V(.2, .4, .205), V(.33, .445, .11), V(.4, .45, -.03), V(.31, .465, -.17), V(.1, .45, -.25)], .026, 24, 7), PAL.clothD).add(G.cyl(.042, .046, .024, 6), PAL.beaten, { p: [.165, .415, .226], r: [F - .15, 0, 0] }).add(G.ico(.018), PAL.plateD, { p: [.165, .417, .243] });
+  P.chest = b.build();
+  // head: broad cheekbones and jaw, uncovered face, close beard, short swept blond hair
+  b = new Builder(); b.add(G.cyl(.09, .118, .17, 16), PAL.fair, { p: [0, .02, -.004] }).add(G.loft([[.0, .056, .06, 0, .06], [.03, .09, .1, 0, .042], [.08, .113, .128, 0, .022], [.14, .124, .14, 0, .006], [.2, .126, .143, 0, .0], [.27, .12, .137, 0, -.004], [.33, .086, .1, 0, -.01], [.355, .03, .035, 0, -.01]], 26, 2.25), PAL.fair);
+  b.add(G.loft([[.128, .012, .01, 0, .142], [.133, .024, .03, 0, .15], [.146, .024, .036, 0, .153], [.16, .017, .029, 0, .15], [.2, .0125, .019, 0, .143], [.235, .014, .014, 0, .136]], 14), PAL.fair);
+  b.both(G.sph(.0175, 12), PAL.eyeW, { p: [.049, .198, .1235] }).both(G.sph(.0118, 10), PAL.iris, { p: [.0485, .198, .1335] }).both(G.sph(.005, 8), PAL.jet, { p: [.0485, .198, .1435] }).both(G.box(.05, .011, .026, .005), PAL.fairD, { p: [.05, .2145, .132], r: [.25, .3, .06] }).both(G.box(.044, .008, .022, .004), PAL.fairD, { p: [.05, .1815, .131], r: [-.2, .3, 0] }).both(G.box(.062, .0145, .024, .006), PAL.blondD, { p: [.05, .2335, .1335], r: [0, .32, .1] });
+  b.both(G.sph(.03, 10), PAL.fair, { p: [.127, .178, -.004], s: [.42, 1.05, .78] }).both(G.sph(.017, 8), PAL.fairD, { p: [.137, .178, .002], s: [.35, 1, .8] });
+  // the beard hugs the jaw: a thin shell a few millimetres off the skin, with a moustache and a clean lower lip
+  shell(b, [[-.004, .054, .06, 0, .062], [.012, .078, .084, 0, .05], [.03, .09, .1, 0, .042], [.055, .102, .114, 0, .032], [.08, .113, .128, 0, .022]], F - 1.55, F + 1.55, .007, PAL.blond, null, 0, 26, 2.25); { const burn = [[.074, .72], [.088, .84], [.104, .98], [.124, 1.12], [.15, 1.24], [.18, 1.34], [.21, 1.4]], sec = burn.map(([y]) => { const t = clamp((y - .075) / .1); return [y, lerp(.111, .1265, t), lerp(.126, .1435, t), 0, lerp(.023, 0, t)]; }); shell(b, sec, burn.map(v => F + v[1]), burn.map(() => F + 1.66), .0055, PAL.blond, null, 0, 8, 2.25); shell(b, sec, burn.map(() => F - 1.66), burn.map(v => F - v[1]), .0055, PAL.blond, null, 0, 8, 2.25); }
+  b.add(G.box(.056, .012, .016, .005), PAL.lip, { p: [0, .0905, .152] }).add(G.box(.05, .011, .016, .005), PAL.lip, { p: [0, .0795, .151] }).both(G.box(.046, .0135, .02, .006), PAL.blondD, { p: [.022, .1115, .1525], r: [0, .2, -.16] }).both(G.box(.014, .036, .02, .005), PAL.blondD, { p: [.046, .092, .1435], r: [0, .35, .08] });
+  b.add(G.loft([[.1, .1, .05, 0, -.085], [.17, .127, .09, 0, -.058], [.25, .13, .125, 0, -.026], [.31, .113, .122, 0, -.016], [.35, .07, .08, 0, -.014], [.366, .02, .024, 0, -.014]], 24), PAL.blond);
+  b.add(G.loft([.296, .312, .328, .344, .356, .364].map(y => { const q = Math.sqrt(1 - ((y - .22) / .15) ** 2); return [y, .122 * q + .003, .134 * q + .003, 0, -.012]; }), 24), PAL.blond);      // solid under the short hair, up to the hairline
+  for (let i = 0; i < 330; i++) { const a = rr(-Math.PI, Math.PI), t = Math.sqrt(r()), y = lerp(.362, .215, t), q = Math.sqrt(Math.max(.02, 1 - ((y - .22) / .15) ** 2)), x = Math.sin(a) * .122 * q, z = Math.cos(a) * .134 * q - .012; if (z > .045 && y < .292 - Math.abs(x) * .12 || z > .0 && y < .25) continue; b.add(G.tuft(rr(.034, .05), rr(.013, .018), .12, 5), [PAL.blond, PAL.blondL, PAL.blond, PAL.blondD][i % 4], { p: [x * .97, y - .004, z + .006], dir: [x * 2.2, .34 + (z > .06 ? .3 : 0), -1] }); }
+  P.head = b.build(); P.head.scale(1.12, 1.12, 1.12);
+  // right upper arm: the heavy shoulder, three beaten plates one over the other. Left: only a torn fold of the cape
+  const arm = [[.08, .066, .074], [.02, .112, .116], [-.12, .118, .122], [-.24, .1, .104], [-.36, .084, .088]]; for (const s of 'RL') {
+    b = new Builder(); b.add(G.loft(arm, 20), PAL.suit); if (s === 'R') {
+      for (const [y, w, t] of [[-.12, .158, PAL.plateD], [-.035, .176, PAL.panel], [.05, .188, PAL.panel]]) b.add(G.loft([[y - .075, w, w * 1.03], [y - .03, w * 1.0, w * 1.04], [y + .035, w * .86, w * .92], [y + .075, w * .6, w * .66], [y + .092, w * .2, w * .22]], 9, 2.4), t).add(G.loft([[y - .088, w + .004, w * 1.03 + .004], [y - .08, w + .011, w * 1.03 + .011], [y - .066, w + .008, w * 1.03 + .008]], 9, 2.4), PAL.beaten);
+      b.add(G.loft([[.115, .05, .13], [.165, .028, .1], [.18, .008, .05]], 10), PAL.beaten); for (let i = 0; i < 5; i++) { const a = Math.PI - .8 + i * .4; b.add(G.sph(.012, 8), PAL.beaten, { p: [Math.cos(a) * .182, .0, Math.sin(a) * .187] }); }
+    } else { shell(b, [[-.2, .108, .112], [-.12, .118, .122], [0, .118, .12], [.06, .09, .095]].map(v => [v[0], v[1], v[2]]), -.95, .95, .016, PAL.panel); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, l = .1 + r() * .09; b.add(G.box(.056, l, .012, .004), i % 3 ? PAL.cloth : PAL.clothD, { p: [Math.cos(a) * .142, .07 - l / 2, Math.sin(a) * .144], r: [0, F - a, rr(-.1, .1)] }); } b.add(G.loft([[.02, .146, .148], [.07, .143, .145], [.115, .1, .104], [.132, .03, .03]], 18), PAL.cloth); }
+    P['ua' + s] = b.build(); }
+  // forearms: copper-plated gauntlets with a flared cuff, a ridge along the back of the arm (+Z is the elbow side) and plated knuckles
+  b = new Builder(); const fa = [[-.28, .072, .076], [-.2, .086, .09], [-.1, .1, .105], [-.03, .096, .1]]; b.add(G.sph(.088, 14), PAL.suit).add(G.loft([...fa].reverse(), 20), PAL.suitD); shell(b, fa, F - 1.45, F + 1.45, .016, PAL.beaten, PAL.beaten, .007, 16); shell(b, fa.slice(0, 3), F + 1.75, F + TAU - 1.75, .014, PAL.beaten, PAL.beaten, .006, 12);
+  b.add(G.loft([[-.055, .112, .118], [-.02, .128, .134], [-.008, .122, .128]], 18, 2, false), PAL.beaten).add(G.box(.03, .2, .03, .01), PAL.panel, { p: [0, -.14, .118], r: [-.1, 0, 0] }).add(G.cone(.032, .07, 5), PAL.beaten, { p: [0, -.0, .128], r: [.5, 0, 0] });
+  b.add(G.box(.135, .125, .145, .042), PAL.suitD, { p: [0, -.33, 0] }).add(G.box(.12, .085, .03, .012), PAL.beaten, { p: [0, -.31, .073] }); for (let i = 0; i < 4; i++) b.both(G.box(.03, .024, .036, .007), i % 2 ? PAL.beaten : PAL.suitL, { p: [.063, -.295 - i * .026, .012] }).add(G.box(.027, .034, .034, .009), PAL.beaten, { p: [-.0495 + i * .033, -.385, .035] }); P.fa = b.build();
+  // legs: blue thigh plates, then tall navy boots with a pointed copper knee
+  for (const s of [-1, 1]) { b = new Builder(); const th = [[-.46, .112, .117], [-.3, .138, .143], [-.12, .155, .163], [.06, .134, .144]]; b.add(G.loft([...th].reverse(), 20), PAL.suit); shell(b, th.slice(0, 3).map((v, i) => i ? v : [-.4, .122, .127]), s > 0 ? -.55 : F + .35, s > 0 ? F - .35 : Math.PI + .55, .016, PAL.panel); P['th' + (s < 0 ? 'R' : 'L')] = b.build(); }
+  b = new Builder(); const sn = [[-.44, .08, .092], [-.34, .09, .1], [-.2, .118, .126, 0, -.008], [-.08, .12, .126, 0, -.006], [0, .112, .118]]; b.add(G.sph(.112, 14), PAL.suit).add(G.loft([...sn].reverse(), 20), PAL.suitD); shell(b, sn.slice(0, 4), F - .75, F + .75, .014, PAL.suitL, PAL.beaten, .006, 10);
+  b.add(G.loft([[-.1, .126, .132, 0, -.006], [-.075, .138, .144, 0, -.004], [-.05, .134, .14, 0, -.002]], 20), PAL.beaten); b.add(G.loft([[-.09, .03, .03, 0, .125], [-.03, .072, .05, 0, .098], [.04, .066, .05, 0, .09], [.085, .02, .02, 0, .085]], 6), PAL.beaten).add(G.box(.05, .055, .02, .008), PAL.panel, { p: [0, .0, .146] }); P.sn = b.build();
+  b = new Builder(); b.add(G.loft([[-.075, .086, .162, 0, .06], [-.035, .087, .158, 0, .056], [.0, .078, .12, 0, .026], [.06, .082, .092]], 20, 2.4), PAL.suitD).add(G.loft([[-.1, .092, .172, 0, .062], [-.072, .092, .172, 0, .062]], 20, 2.4), PAL.jet).add(G.loft([[-.07, .078, .066, 0, .165], [-.03, .074, .064, 0, .155], [.0, .05, .045, 0, .135]], 14, 2.3), PAL.beaten).add(G.box(.15, .03, .06, .012), PAL.beaten, { p: [0, .018, .07], r: [.5, 0, 0] }); P.ft = b.build(); return P;
+}
+/* his shield: round, dark steel, made of a core (plate 6) and six curved blades around it, with a copper rim, light in the seams and his copper knot in the middle. +Z is the outside, +Y is up */
+const SHIELD_R = .43;
+function shieldGeo() {
+  const IN = .42, z = k => .12 * (1 - k * k), at = (a, k, dz = 0) => V(Math.sin(a) * SHIELD_R * k, Math.cos(a) * SHIELD_R * k, z(k) + dz), seam = (i, k) => i / 6 * TAU + (k - IN) * .75, out = [];      // the seams lean, so the blades sweep round
+  // a domed piece between two seams, from k0 to k1 of the radius: front, back and sides
+  const piece = (b, a0, a1, k0, k1, thick, mat, side, n) => {
+    const K = 5, grid = dz => (i, j) => { const k = lerp(k0, k1, j / K); return at(lerp(a0(k), a1(k), i / n), k, dz); }, F = grid(0), B = grid(-thick);
+    const surf = (g, flip, m) => { const pos = [], idx = []; for (let j = 0; j <= K; j++) for (let i = 0; i <= n; i++) pos.push(...g(i, j).toArray()); for (let j = 0; j < K; j++) for (let i = 0; i < n; i++) { const p = j * (n + 1) + i, q = p + 1, u = p + n + 1, v = u + 1; flip ? idx.push(p, u, q, q, u, v) : idx.push(p, q, u, q, v, u); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setIndex(idx); o.computeVertexNormals(); b.add(o, m); };
+    surf(F, true, mat); surf(B, false, PAL.plateD); const loop = []; for (let i = 0; i < n; i++) loop.push([i, 0]); for (let j = 0; j < K; j++) loop.push([n, j]); for (let i = n; i > 0; i--) loop.push([i, K]); for (let j = K; j > 0; j--) loop.push([0, j]);
+    const pos = []; loop.forEach(([i, j], q) => { const [i2, j2] = loop[(q + 1) % loop.length], A = F(i, j), C = F(i2, j2), D = B(i, j), E = B(i2, j2); if (i === i2 && a1(k1) - a0(k1) > 6.2) return; for (const p of [A, C, D, C, E, D]) pos.push(p.x, p.y, p.z); }); const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.computeVertexNormals(); b.add(o, side);
+  };
+  const line = (b, f, r, mat, seg = 14) => b.add(G.tube(Array.from({ length: 9 }, (_, i) => f(i / 8)), r, seg, 6), mat);
+  for (let i = 0; i < 6; i++) {
+    const b = new Builder(), gap = k => .009 / (SHIELD_R * k), a = k => seam(i, k), e = k => seam(i + 1, k);
+    piece(b, k => a(k) + gap(k), k => e(k) - gap(k), IN + .02, 1, .02, i % 2 ? PAL.plate : PAL.plateD, PAL.plate, 14);
+    line(b, t => at(lerp(a(1), e(1), t), 1, -.004), .019, PAL.beaten, 18); line(b, t => at(a(lerp(IN, .97, t)), lerp(IN, .97, t), -.006), .0075, PAL.seam); line(b, t => at(lerp(a(IN), e(IN), t), IN, -.004), .0075, PAL.seam);
+    b.add(G.sph(.027, 8), PAL.beaten, { p: at(a(1), 1, -.002).toArray(), s: [1, 1, .8] }); for (const t of [.25, .5, .75]) b.add(G.sph(.0095, 8), PAL.beaten, { p: at(lerp(a(.9), e(.9), t), .9, .002).toArray() }); out.push(b.build());
+  }
+  const b = new Builder(); piece(b, () => 0, () => TAU, .01, IN - .02, .024, PAL.plate, PAL.beaten, 36);
+  for (let i = 0; i < 3; i++) { const a = Math.PI / 2 + i / 3 * TAU; b.add(G.tor(.052, .011, 24), PAL.beaten, { p: [Math.cos(a) * .039, Math.sin(a) * .039, z(0) + .008], r: [Math.cos(a + Math.PI / 2) * .24, Math.sin(a + Math.PI / 2) * .24, 0] }); }
+  b.add(G.tor(.05, .012, 14), PAL.suitD, { p: [0, 0, .02], r: [0, Math.PI / 2, 0] }).add(G.box(.05, .26, .02, .008), PAL.suitD, { p: [0, 0, .06] }); out.push(b.build()); return { plates: out, whole: mergeGeometries(out) };
+}
+// the shield on screen: one mesh while it is whole, seven while it is in pieces
+class PlateShield extends THREE.Group {
+  constructor(geo, mat) {
+    super(); const mk = g => { const m = new THREE.Mesh(g, mat); m.castShadow = true; m.frustumCulled = false; m.customDepthMaterial = mat.userData.depth; this.add(m); return m; }; this.whole = mk(geo.whole); this.plates = geo.plates.map(mk);
+    this.ways = this.plates.map((m, i) => i === 6 ? V(0, 0, 1) : V(Math.sin((i + .5) / 6 * TAU), Math.cos((i + .5) / 6 * TAU), .25).normalize()); this.forge(null);
+  }
+  // open(i): how far plate i is from its place, 0 to 1; null when it is whole. turn: how far the loose plates have swirled
+  forge(open, turn = 0, reach = .5) { this.whole.visible = !open; this.plates.forEach((m, i) => { m.visible = !!open; if (!open) return; const k = open(i), w = this.ways[i], c = Math.cos(turn * k), s = Math.sin(turn * k); m.position.set((w.x * c - w.y * s) * reach * k, (w.x * s + w.y * c) * reach * k, w.z * reach * k); m.rotation.set(k * 2.4 * w.y, k * 2.4 * w.x, turn * k); m.scale.setScalar(Math.max(.001, 1 - Math.max(0, k - .9) * 10)); }); }
+}
+// the torn half-cape: a strip of cloth hung from his left shoulder blade that lags behind him as he moves
+class Cape {
+  constructor(chest, mat) {
+    const r = seeded(41), N = this.N = 10, L = this.L = 9, curve = new THREE.CatmullRomCurve3([V(.41, .43, -.1), V(.33, .47, -.2), V(.2, .46, -.265), V(.06, .43, -.285), V(-.07, .39, -.285)]); this.cols = Array.from({ length: N }, (_, i) => { const u = i / (N - 1), t = curve.getTangent(u); return { a: curve.getPoint(u), o: V(-t.z, 0, t.x).normalize().negate(), len: lerp(.68, .4, u) * (.8 + r() * .28) + (i % 3 === 1 ? .07 : 0) }; }); for (const c of this.cols) if (c.o.z > 0) c.o.negate();
+    const n = N * L, col = new Float32Array(n * 6), rm = new Float32Array(n * 8), idx = [], g = this.g = new THREE.BufferGeometry(); for (let k = 0; k < n * 2; k++) { const j = Math.floor((k % n) / N), m = j > L - 3 || (k % n) % 4 === 3 ? PAL.clothD : PAL.cloth, c = new THREE.Color(m.c); col.set([c.r, c.g, c.b], k * 3); rm.set([m.r, 0, 0, m.b], k * 4); }
+    for (let j = 0; j < L - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i, b = a + 1, c = a + N, d = c + 1; if (j === L - 2 && i % 3 === 0) { idx.push(a, c, b, n + a, n + b, n + c); continue; } idx.push(a, c, b, b, c, d, n + a, n + b, n + c, n + b, n + d, n + c); }
+    this.pos = new Float32Array(n * 6); this.nor = new Float32Array(n * 6); g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(this.nor, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aRM', new THREE.BufferAttribute(rm, 4)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.customDepthMaterial = mat.userData.depth; chest.add(m); this.sway = .1;
+  }
+  show(cur, x, y, p, dt) {
+    const go = dt > 0 ? (x - (this.x ?? x)) / dt * p.facing : 0, fall = dt > 0 ? (y - (this.y ?? y)) / dt : 0, lean = cur[PI.hr] + cur[PI.ch], t = uTime.value; if (dt > 0) { this.x = x; this.y = y; } const down = p.state === ST.Knockdown;
+    this.sway = damp(this.sway, down ? .04 : clamp(.1 + go * .13 - Math.min(0, lean) * .5 - Math.min(0, fall) * .12, .05, 1.15), go > 2 ? 9 : 5, dt); const { N, L, pos, nor } = this, n = N * L;
+    this.cols.forEach((c, i) => { let px = c.a.x, py = c.a.y, pz = c.a.z; for (let j = 0; j < L; j++) { const v = j / (L - 1), th = this.sway * (.45 + v * .8) + Math.sin(t * 3.1 + i * .7 - j * .8) * .05 * v * (1 + this.sway * 2.5), s = Math.sin(th), q = Math.cos(th), k = (j * N + i) * 3, l = c.len / (L - 1), fold = Math.sin(i * 1.9) * .012 * v; if (j) { px += c.o.x * s * l; pz += c.o.z * s * l; py -= q * l; } pos[k] = px + c.o.x * fold; pos[k + 1] = py; pos[k + 2] = pz + c.o.z * fold; nor[k] = c.o.x * q; nor[k + 1] = s; nor[k + 2] = c.o.z * q; const b = k + n * 3; pos[b] = pos[k] - c.o.x * .006; pos[b + 1] = pos[k + 1]; pos[b + 2] = pos[k + 2] - c.o.z * .006; nor[b] = -nor[k]; nor[b + 1] = -nor[k + 1]; nor[b + 2] = -nor[k + 2]; } });
+    this.g.attributes.position.needsUpdate = this.g.attributes.normal.needsUpdate = true;
+  }
+}
 /* ============================================================================
    EFFECTS - everything is pooled; nothing is allocated during a fight
    ========================================================================== */
-const COL = { blue: new THREE.Color(.09, .36, 1.45), amber: new THREE.Color(1.45, .46, .06), teal: new THREE.Color(.12, 1.25, .95), ice: new THREE.Color(.22, .68, 1.3), white: new THREE.Color(1.3, 1.2, 1.05), dust: new THREE.Color(.17, .18, .2), ember: new THREE.Color(1.6, .55, .1) };
+const COL = { blue: new THREE.Color(.09, .36, 1.45), amber: new THREE.Color(1.45, .46, .06), teal: new THREE.Color(.12, 1.25, .95), ice: new THREE.Color(.22, .68, 1.3), white: new THREE.Color(1.3, 1.2, 1.05), copper: new THREE.Color(1.15, .42, .13), dust: new THREE.Color(.17, .18, .2), ember: new THREE.Color(1.6, .55, .1) };
 const premul = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 
 /* ---- particles: one instanced draw for sparks, embers, dust and mist ---- */
@@ -1039,6 +1365,7 @@ const Particles = {
 };
 const fxSparks = (p, dir, n, col, speed = 8) => { for (let i = 0; i < n; i++) { const s = speed * rand(.35, 1.25), a = rand(-.9, .9), c = Math.cos(a), k = Math.sin(a); Particles.emit(p.x, p.y, p.z, (dir.x * c - dir.z * k) * s, rand(.5, 6.5), (dir.z * c + dir.x * k) * s, i % 4 ? col : COL.white, { size: rand(.035, .07), stretch: .028, life: rand(.22, .55), grav: 17, drag: 1.4, bounce: 1 }); } };
 const fxDust = (p, n, r = .3, speed = 2.4) => { for (let i = 0; i < n; i++) { const a = rand(TAU), s = speed * rand(.4, 1.1); Particles.emit(p.x + Math.cos(a) * r, .12 + rand(.2), p.z + Math.sin(a) * r, Math.cos(a) * s, rand(.2, .9), Math.sin(a) * s, COL.dust, { size: rand(.28, .6), life: rand(.45, 1), drag: 3, grow: 1.6, a: .22, add: 0 }); } };
+const fxBlaze = (p, n) => { for (let i = 0; i < n; i++) { const a = rand(Math.PI), s = rand(.4, 2.2); Particles.emit(p.x + rand(-.5, .5), p.y + rand(-.6, .5), p.z + rand(-.3, .3), Math.cos(a) * s, Math.sin(a) * s + .5, rand(-.4, .2), i % 3 ? COL.ember : COL.amber, { size: rand(.3, .75), life: rand(.25, .6), drag: 2.2, grow: 1.5, a: .22 }); } };      // a burst of fire
 const fxEmbers = (p, n, col, spread = .45, up = 2) => { for (let i = 0; i < n; i++) Particles.emit(p.x + rand(-spread, spread), p.y + rand(-.6, .8), p.z + rand(-spread, spread), rand(-.9, .9), rand(.3, up), rand(-.9, .9), col, { size: rand(.035, .085), life: rand(.5, 1.5), grav: -1.2, drag: 1.2 }); };
 const fxSplash = (p, n = 8) => { for (let i = 0; i < n; i++) { const a = rand(TAU); Particles.emit(p.x, .05, p.z, Math.cos(a) * rand(.8, 2.4), rand(1.4, 3), Math.sin(a) * rand(.8, 2.4), COL.dust, { size: .05, stretch: .02, life: .35, grav: 14, a: .8, add: .4 }); } };
 
@@ -1217,14 +1544,14 @@ const Snd = {
   roll() { if (!this.ok('rl', .1)) return; this.whoosh(0, .8); this.noise('lowpass', 500, 180, .7, .3, .05, .25, { wet: false }); },
   swap() { if (!this.ok('sw', .1)) return; const p = this.vary(); this.clang(880 * p, .05, .22); this.noise('bandpass', 1500 * p, 2600, 2, .16, .05, .1); },
   /* a weapon in the air: spinning whirr for the hammer, train-like rumble under a singing tone for the axe. `near` is 0 far away, 1 at Thor's hand. */
-  loops: [null, null],
+  loops: [null, null, null],
   flight(k, on, near = 0, back = false) {
     const c = this.ctx; if (!c) return; let L = this.loops[k]; const t = c.currentTime;
     if (!on) { if (L) { L.out.gain.setTargetAtTime(0, t, .025); L.src.forEach(x => x.stop(t + .2)); this.loops[k] = null; } return; }
     if (!L) {
       const gain = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, out = gain(0, this.sfx), beat = gain(.55, out), air = c.createBiquadFilter(), wind = c.createBufferSource(), lfo = c.createOscillator(), depth = gain(.45, beat.gain), src = [wind, lfo], tones = [];
       wind.buffer = k ? this.brown : this.white; wind.loop = true; air.type = 'bandpass'; air.Q.value = k ? .7 : 1.6; wind.connect(air).connect(gain(k ? 2.2 : .8, beat)); lfo.connect(depth);
-      for (const [type, f, v] of k ? [['sawtooth', 49, .1], ['sine', 220, .1], ['sine', 221.4, .1], ['sine', 596, .035]] : [['triangle', 196, .1], ['sine', 1046, .03], ['sine', 1052, .03]]) { const o = c.createOscillator(); o.type = type; o.frequency.value = f; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = f < 60 ? 260 : 6000; o.connect(lp).connect(gain(v, beat)); tones.push([o, f]); src.push(o); }
+      for (const [type, f, v] of k === 2 ? [['sine', 131, .13], ['sine', 132.4, .13], ['triangle', 262, .035]] : k ? [['sawtooth', 49, .1], ['sine', 220, .1], ['sine', 221.4, .1], ['sine', 596, .035]] : [['triangle', 196, .1], ['sine', 1046, .03], ['sine', 1052, .03]]) { const o = c.createOscillator(); o.type = type; o.frequency.value = f; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = f < 60 ? 260 : 6000; o.connect(lp).connect(gain(v, beat)); tones.push([o, f]); src.push(o); }
       src.forEach(x => x.start()); L = this.loops[k] = { out, air, lfo, tones, src };
     }
     const lift = back ? 1 + near * .5 : 1.12 - (1 - near) * .12; L.out.gain.setTargetAtTime((k ? .55 : .8) * (.55 + .45 * near), t, .03); L.air.frequency.setTargetAtTime((k ? 190 : 750) * (1 + near * (back ? 1.6 : .8)), t, .04); L.lfo.frequency.setTargetAtTime((k ? 7.5 : 12) * (back ? 1 + near * .6 : 1), t, .04); for (const [o, f] of L.tones) o.frequency.setTargetAtTime(f * lift, t, .05);
@@ -1235,6 +1562,23 @@ const Snd = {
   rubble(v = .4, n = 12, at = 0) { for (let i = 0; i < n; i++) { const t = at + Math.pow(Math.random(), .8) * 1.5; this.osc('sine', rand(70, 170), 40, v * rand(.3, 1), .002, rand(.06, .18), { at: t }); this.noise('lowpass', rand(400, 1300), 160, .9, v * rand(.2, .7), .001, rand(.05, .14), { at: t }); } },
   bossDeath() { if (!this.ok('bd', 1)) return; this.osc('sine', 190, 18, 1.2, .004, 2.6, { drive: true, sweep: 1.5 }); this.osc('triangle', 95, 20, .6, .01, 2.2); this.shatter(.8, 40); this.rubble(.62, 26, .45); this.thunder(.7, 3, .8); },
   erupt(ice = true) { if (!this.ok('er', .05)) return; const p = this.vary(); this.osc('sine', 110 * p, 38, .6, .002, .3); if (ice) this.shatter(.26, 7); else this.noise('lowpass', 1500, 240, .8, .5, .004, .35); },
+  // Ironvow: thick plate, heavy fists. Everything here is low or muffled on purpose
+  plate(f, v, d, at = 0) { [1, 1.48, 2.24, 3.02].forEach((m, i) => this.osc('sine', f * m, f * m * .98, v / (1 + i * .9), .002, d / (1 + i * .5), { at })); },
+  vowHit(heavy) { if (!this.ok('vh', .04)) return; const p = this.vary(); this.osc('sine', 104 * p, 30, heavy ? 1.05 : .8, .001, heavy ? .5 : .32, { drive: true }); this.noise('lowpass', 620 * p, 110, .9, .6, .001, .16); this.plate(98 * p, heavy ? .28 : .2, .8); },
+  vowBlock() { if (!this.ok('vb', .04)) return; const p = this.vary(); this.osc('sine', 118 * p, 46, .85, .001, .26); this.noise('lowpass', 480 * p, 150, .9, .4, .001, .1); this.plate(123 * p, .26, .7); this.osc('triangle', 185 * p, 247 * p, .12, .05, .3); },      // the seams answer with a rising hum
+  vowPunch(heavy) { if (!this.ok('vp', .04)) return; const p = this.vary(); this.osc('sine', 142 * p, 34, heavy ? 1.05 : .9, .001, heavy ? .36 : .25, { drive: true }); this.noise('lowpass', 900 * p, 160, .8, .6, .001, .1); this.osc('triangle', 82 * p, 48, .4, .004, .2); this.plate(174 * p, .08, .25); },
+  vowSlam() { if (!this.ok('vs', .1)) return; const p = this.vary(); this.osc('sine', 78 * p, 24, 1.05, .001, .7, { drive: true }); this.noise('lowpass', 520, 80, .8, .7, .002, .3); this.rubble(.3, 7, .04); },
+  vowStep() { if (!this.ok('vt', .09)) return; const p = this.vary(); this.osc('sine', 88 * p, 38, .45, .001, .15); this.noise('lowpass', 460 * p, 120, .8, .28, .001, .09); this.plate(210 * p, .025, .12, .02); },
+  shieldThrow() { if (!this.ok('sx', .1)) return; const p = this.vary(); this.osc('sine', 130 * p, 40, 1, .001, .3, { drive: true }); this.plate(110 * p, .24, .8); this.noise('bandpass', 220 * p, 760 * p, .9, .5, .05, .32, { wet: false }); this.osc('triangle', 92 * p, 185, .22, .05, .35); },
+  shieldCatch() { if (!this.ok('sc', .1)) return; const p = this.vary(); [0, .035, .07].forEach((at, i) => this.plate((147 + i * 18) * p, .12, .3, at)); this.osc('sine', 126 * p, 44, .8, .001, .24, { drive: true }); this.noise('lowpass', 560, 140, .9, .4, .001, .1); },
+  unlatch() { if (!this.ok('ul', .1)) return; const p = this.vary(); for (let i = 0; i < 6; i++) this.plate((196 - i * 14) * p, .06, .22, .05 + i * .035); },
+  arrive() { if (!this.ok('oa', .5)) return; this.osc('sine', 82, 30, 1, .002, .7, { drive: true }); this.plate(82, .4, 1.6); [[98, 0, .3], [146.8, .28, .3], [174.6, .56, .9]].forEach(([f, at, d]) => { this.brass(f, .2, d, at, this.sfx); this.brass(f * 1.5, .1, d, at, this.sfx); }); [0, .28, .56, .7].forEach(at => this.bigDrum(.5, at, this.sfx)); },
+  // original heroic theme: big skin drums and low, rounded brass. The brass swells in instead of biting, so it is never shrill
+  bigDrum(v, at, out = this.music) { this.osc('sine', 92, 44, v, .002, .42, { at, out, sweep: .09 }); this.osc('triangle', 150, 96, .2 * v, .002, .12, { at, out }); this.noise('lowpass', 480, 120, .8, .3 * v, .001, .07, { at, out }); },
+  brass(f, v, d, at, out) { if (!this._br) { const mk = to => { const l = this.ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 780; l.Q.value = .4; l.connect(to); return l; }; this._br = new Map([[this.music, mk(this.music)], [this.sfx, mk(this.sfx)]]); } const bus = this._br.get(out || this.music); for (const k of [1, 1.004]) this.osc('sawtooth', f * k * .985, f * k, v * .5, Math.min(.09, d * .3), d, { at, out: bus, sweep: .07 }); this.osc('sine', f / 2, f / 2, v * .5, .05, d, { at, out: bus }); },
+  caught() { if (!this.ok('ca', .1)) return; const p = this.vary(); this.osc('sine', 155 * p, 44, 1, .001, .32, { drive: true }); this.noise('lowpass', 800, 140, .9, .5, .001, .12); this.bowl(165 * p, .26, .004, 1.1); this.voice(120, 84, .4, .3, [[380, 5, 1.6], [760, 6, .7]], .08, .2); },
+  warn() { if (!this.ok('wn', .2)) return; this.voice(92, 124, .6, .42, [[330, 4, 1.7], [660, 5, .8]], 0, .3); this.osc('triangle', 98, 196, .3, .3, .12); this.noise('bandpass', 240, 520, 1, .35, .32, .12, { buf: this.brown }); },
+  vowGrunt() { if (!this.ok('vg', .35)) return; const p = this.vary(); this.voice(118 * p, 74 * p, .46, .3, [[420, 4, 1.7], [780, 5, .7]], 0, .14); },
   /* menus */
   ui() { if (!this.ok('ui', .03)) return; this.osc('triangle', 210, 140, .22, .002, .09, { wet: false }); },
   boon() { if (!this.ok('bo', .2)) return; [146.8, 220, 293.7, 440].forEach((f, i) => this.osc('triangle', f, f, .15, .01, 1.1, { at: i * .08 })); this.thunder(.3, 1.2); },
@@ -1245,6 +1589,13 @@ const Snd = {
     if (!this.ctx || this.ctx.state !== 'running' || !this.playing) return; const now = this.ctx.currentTime, k = this.intensity, bpm = 100 + this.bossOn * 12 + k * 6, s = 60 / bpm / 4; if (this.next < now) this.next = now + .04;
     while (this.next < now + .14) {
       const at = this.next - now, i = this.beat % 16, bar = (this.beat >> 4) % 4, hit = (pat, n = i) => { const ch = pat[n]; return ch === '.' ? 0 : ch === 'x' ? .55 : 1; }; let h;
+      if (this.heroic) {
+        if (h = hit(['X.....X...X.....', 'X.....X...X..x..', 'X.....X...X.....', 'X..x..X.x.X.x.xx'][bar])) this.bigDrum(.6 * h, at); if (k > .25 && (h = hit(['....x..x....x..x', '....x..x....x.xx'][bar & 1]))) this.drum(118, .3 * h * Math.min(1, .5 + k), .14, at);
+        // [step, note, length in steps]: a climbing call over two bars, then its answer
+        for (const [on, f, len] of [[[0, 98, 5], [6, 116.5, 3], [10, 146.8, 6]], [[0, 130.8, 6], [6, 116.5, 2], [8, 98, 7]], [[0, 98, 3], [4, 146.8, 3], [8, 174.6, 7]], [[0, 155.6, 5], [6, 130.8, 3], [10, 146.8, 6]]][bar]) if (on === i) { this.brass(f, .1 + .07 * k, len * s * .85, at); if (k > .4) this.brass(f * 1.5, .05 + .04 * k, len * s * .85, at); }
+        if (i === 0) this.osc('triangle', 49, 49, .09, s * 3, s * 13, { at, out: this.lowMusic() });
+        this.next += s; this.beat++; continue;
+      }
       if (h = hit(['X..x..X...x.X...', 'X..x..X...x.X...', 'X..x..X.x...X...', 'X..x..X.X.x.X.xx'][bar])) this.drum(48, .6 * h, .42, at);
       if (k > .08 && (h = hit(['....X..x....X...', '....X..x....X.x.', '....X..x....X...', '..x.X..x..x.X.X.'][bar]))) this.drum(88, .36 * h * Math.min(1, .5 + k), .22, at);
       if (k > .28 && (h = hit('x.xxX.x.x.xxX.xx'))) this.noise('bandpass', 1900, 1300, 2.2, .15 * h, .001, .045, { at, out: this.music });
@@ -1256,7 +1607,7 @@ const Snd = {
     }
   },
   lowMusic() { if (!this._lm) { const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 340; f.connect(this.music); this._lm = f; } this._lm.frequency.value = 300 + 700 * this.intensity; return this._lm; },
-  bossOn: 0,
+  bossOn: 0, heroic: false,
 };
 /* ============================================================================
    KEY POSES - hands are in chest space, feet in body space, +Z is forward
@@ -1321,43 +1672,104 @@ THUNDER.crouch = crouched(THUNDER.idle); THUNDER.guardLow = crouched(THUNDER.gua
 const FROST = { ...POSE, idle: pose({ hip: [0, -.12, 0], hr: [.08, -.2, 0], ch: [.24, -.1, 0], hd: [.05, 0, 0], rh: [-.56, .0, .3], wd: [-.3, .6, .75], lh: [.56, .02, .32], lf: [.28, .1, .24], rf: [-.28, .1, -.22] }) };
 FROST.crouch = crouched(FROST.idle);
 
+// Ironvow: big, open, explosive - shield bashes, a charge behind the heavy shoulder, whole-body punches and a leaping strike. The shield is on the left arm, always clear of the ground
+const VOW = (() => {
+  const SH = { lh: [.32, .14, .44], lw: [0, 1, 0], la: [.82, 0, .57] }, stance = { lf: [.25, .1, .32], rf: [-.27, .1, -.3], rp: .1 }, P = { ...POSE }; for (const k in P) P[k] = tweak(P[k], { ...SH, gr: 0 });
+  P.idle = pose({ hip: [0, -.09, .0], hr: [.0, -.42, 0], ch: [-.02, -.16, 0], hd: [.0, .06, 0], rh: [-.5, -.06, .26], wd: [0, .6, .7], ...SH, ...stance }); P.crouch = crouched(P.idle, { rh: [-.42, .06, .36], lh: [.28, .36, .42], lf: [.27, .1, .42], rf: [-.28, .1, -.36] });
+  P.guard = pose({ hip: [0, -.2, -.02], hr: [.12, -.3, 0], ch: [.12, -.15, 0], hd: [.04, 0, 0], rh: [-.4, .22, .28], wd: [0, .9, .3], lh: [.1, .22, .56], lw: [0, 1, -.1], la: [.92, 0, .4], lf: [.26, .1, .46], rf: [-.28, .1, -.42], rp: .3 }); P.guardLow = crouched(P.guard, { lh: [.1, .4, .5], lw: [0, .95, -.25], lf: [.27, .1, .46], rf: [-.28, .1, -.4] });
+  P.hurt = tweak(P.hurt, { lh: [.56, .26, .3] }); P.hurtLow = tweak(P.hurtLow, { lh: [.5, .4, .32] }); P.squat = tweak(P.squat, { lh: [.46, .28, .34], lw: [0, .9, -.4] }); P.rise = tweak(P.rise, { lh: [.36, .46, .42], lw: [0, .7, -.7] }); P.dash = tweak(P.dash, { hip: [0, -.22, .16], hr: [.38, .25, 0], ch: [.34, .2, 0], lh: [.42, .3, .34], lw: [0, .85, -.5], rh: [-.56, .0, -.2], wd: [0, .3, .9] });
+  P.fly = tweak(P.fly, { lh: [.5, .5, .34], lw: [.3, .9, .2] }); P.dead = tweak(P.dead, { lh: [.12, .12, .4], la: [1, 0, 0] }); P.win = tweak(P.idle, { hip: [0, -.02, 0], hr: [-.04, -.3, 0], ch: [-.16, -.1, 0], hd: [-.16, 0, 0], rh: [-.46, .98, .14], wd: [0, 1, 0], lh: [.46, .06, .32], lf: [.24, .1, .14], rf: [-.24, .1, -.12], rp: 0 });      // fist to the sky
+  // shield bash: he winds right up and throws his whole weight behind it
+  P.bashW = tweak(P.guard, { hip: [0, -.26, -.16], hr: [.06, .55, 0], ch: [.06, .55, 0], hd: [0, -.1, 0], lh: [.46, .24, .26], rh: [-.36, .26, .36] }); P.bashH = tweak(P.guard, { hip: [0, -.22, .34], hr: [.18, -.35, 0], ch: [.18, -.5, 0], lh: [.24, .32, .7], lw: [0, 1, -.16], la: [1, 0, .5], rh: [-.62, .1, -.14], lf: [.26, .1, .74], rf: [-.27, .15, -.46], rp: .7 }); P.bashF = tweak(P.bashH, { hip: [0, -.24, .38], lh: [.2, .4, .68] });
+  // shield smash: he takes the rim in both hands, leaps, and brings it down edge first. The right hand's direction (wd) is the way the shield points
+  P.smashW = tweak(P.crouch, { hip: [0, -.42, -.08], hr: [.2, -.4, 0], ch: [.22, -.35, 0], rh: [-.12, .1, .42], lh: [.1, .12, .46], wd: [0, .5, .85] });
+  P.smashU = tweak(P.guard, { hip: [0, .36, .04], hr: [-.12, -.3, 0], ch: [-.34, -.2, 0], hd: [.3, 0, 0], rh: [-.14, .98, .02], lh: [.12, .98, .06], wd: [0, .85, -.5], lf: [.18, .66, .1], lp: .7, rf: [-.18, .5, -.3], rp: 1 });
+  P.smashH = tweak(P.crouch, { hip: [0, -.3, .16], hr: [.2, -.1, 0], ch: [.28, -.1, 0], hd: [-.2, 0, 0], rh: [-.12, .22, .46], lh: [.1, .24, .48], wd: [0, .42, .9], lf: [.27, .1, .54], rf: [-.26, .14, -.44], rp: .8 }); P.smashL = tweak(P.smashH, { hip: [0, -.36, .16], ch: [.32, -.1, 0], wd: [0, .36, .93] });
+  // flying kick: down into his knees, up off the floor, and the shield goes in ahead of his boot
+  P.flyW = tweak(P.crouch, { hip: [0, -.42, -.06], hr: [.24, -.3, 0], ch: [.24, -.25, 0], lh: [.4, .36, .42], rh: [-.6, .02, -.2] });
+  P.flyU = tweak(P.guard, { hip: [0, .34, .02], hr: [-.02, -.35, 0], ch: [.2, -.2, 0], rh: [-.62, .56, .02], lh: [.3, .16, .56], lf: [.16, .62, -.1], lp: .8, rf: [-.14, .84, .42], rp: .1 });
+  P.flyH = tweak(P.guard, { hip: [0, .42, .16], hr: [-.5, .2, 0], ch: [-.08, .15, 0], hd: [.14, 0, 0], rh: [-.66, .42, -.2], lh: [.6, .5, .0], lf: [.16, .74, -.02], lp: 1, rf: [-.05, 1.0, 1.04], rp: -1.3 });
+  P.flyL = tweak(P.crouch, { hip: [0, -.4, .12], hr: [.3, -.1, 0], ch: [.24, -.1, 0], rh: [-.6, .3, .0], lh: [.42, .34, .4], lf: [.27, .1, -.26], lp: .7, rf: [-.24, .1, .5], rp: 0 });
+  // low cross: a straight punch from the floor up
+  P.crossW = tweak(P.crouch, { hip: [0, -.48, -.1], hr: [.16, -.75, 0], ch: [.24, -.6, 0], rh: [-.6, .16, -.12], wd: [0, 1, .2], lh: [.36, .46, .44] }); P.crossH = tweak(P.crouch, { hip: [0, -.46, .24], hr: [.16, .4, 0], ch: [.2, .5, 0], hd: [-.12, 0, 0], rh: [-.16, .16, .82], wd: [0, 1, 0], lh: [.58, .42, .16], lf: [.26, .1, .56], rf: [-.28, .13, -.42], rp: .6 });
+  // leaping strike: up off the floor, then down on his fist
+  P.leapW = tweak(P.crouch, { hip: [0, -.2, -.02], hr: [-.12, -.5, 0], ch: [-.2, -.5, 0], hd: [.2, 0, 0], rh: [-.52, .92, -.12], wd: [0, .3, -1], lh: [.52, .5, .34], lf: [.22, .34, .3], lp: .3, rf: [-.22, .3, -.2], rp: .9 }); P.leapH = tweak(P.crouch, { hip: [0, -.52, .4], hr: [.5, .3, 0], ch: [.52, .4, 0], hd: [-.55, 0, 0], rh: [-.1, -.3, .66], wd: [0, .6, .8], lh: [.62, .56, .14], lw: [0, .8, -.6], la: [.8, 0, .6], lf: [.27, .1, .72], rf: [-.25, .12, -.34], rp: .8 });
+  P.shinW = tweak(P.lowKickW, { hr: [.12, -.5, 0], lh: [.4, .6, .44], rh: [-.5, .3, .22], rf: [-.22, .3, .1] }); P.shinH = tweak(P.lowKickH, { lh: [.5, .62, .38], rh: [-.56, .3, -.05] });
+  // he snatches Mjolnir out of the air and slides back on one knee
+  P.catchW = tweak(P.idle, { hip: [0, -.24, -.1], hr: [.06, -.6, 0], ch: [.04, -.45, 0], rh: [-.62, .5, .06], lh: [.48, .28, .4], lf: [.26, .1, .44], rf: [-.28, .1, -.46] }); P.catchO = tweak(P.idle, { hip: [0, -.26, .12], hr: [.06, .35, 0], ch: [.06, .45, 0], rh: [-.24, .56, .64], wd: [0, .9, .4], lh: [.62, .32, .3], lf: [.26, .1, .46], rf: [-.28, .1, -.5] }); P.catchMiss = tweak(P.idle, { hip: [0, -.3, .2], hr: [.24, .45, 0], ch: [.28, .5, 0], rh: [.06, .2, .56], lh: [.62, .36, .34] });
+  P.skid = tweak(P.idle, { hip: [0, -.5, -.2], hr: [.12, -.1, 0], ch: [.18, -.1, 0], hd: [-.12, 0, 0], rh: [-.52, .5, .3], wd: [-.2, .95, .2], lh: [.46, .42, .42], lf: [.27, .1, .42], lp: -.2, rf: [-.25, .13, -.56], rp: 1.1 });
+  P.hold = { rh: [-.6, .22, .2], wd: [-.3, .9, .1] };
+  P.hurlW = pose({ hip: [-.04, -.24, -.16], hr: [-.04, -.65, 0], ch: [-.1, -.75, .1], hd: [.1, 0, 0], rh: [-.7, .66, -.04], wd: [-.6, .8, -.2], ax: XAX, lh: [.48, .24, .34], lw: [0, 1, 0], la: [.9, 0, .4], lf: [.24, .1, .28], rf: [-.26, .1, -.3], rp: .4 }); P.hurlH = pose({ hip: [0, -.28, .3], hr: [.24, .5, 0], ch: [.34, .7, 0], rh: [-.08, .4, .68], wd: [0, -.1, 1], ax: XAX, lh: [.62, .22, -.02], lw: [0, 1, 0], la: [.7, 0, .7], lf: [.27, .1, .76], rf: [-.28, .15, -.52], rp: .7 });
+  // shield throw: he lets it hang in front of him, coils, and drives it away with his fist; then his arm stays out to call it home
+  P.tossG = tweak(P.guard, { hip: [0, -.18, .04], hr: [.08, -.35, 0], ch: [.08, -.3, 0], lh: [.14, .42, .68], rh: [-.58, .2, .0] }); P.tossW = tweak(P.guard, { hip: [-.05, -.3, -.2], hr: [.02, -.85, 0], ch: [.0, -.85, .06], rh: [-.66, .36, -.24], wd: [0, 1, .2], lh: [.42, .42, .42], lf: [.24, .1, .34], rf: [-.28, .1, -.46], rp: .1 }); P.tossH = tweak(P.guard, { hip: [.02, -.26, .28], hr: [.12, .45, 0], ch: [.1, .6, 0], hd: [-.06, 0, 0], rh: [-.16, .4, .82], wd: [0, 1, 0], lh: [.62, .2, .0], lf: [.26, .1, .74], rf: [-.27, .16, -.54], rp: .8 });
+  // shield kick, when Thor isn't in the fight: he leans right over the shield, held low at his side, his free arm flung high behind him; then he lets it go and kicks it away
+  P.puntW = pose({ hip: [-.04, -.07, .0], hr: [.0, -.95, -.18], ch: [.08, -.7, -.42], hd: [.16, .3, -.1], rh: [-.46, 1.06, -.04], wd: [-.2, 1, 0], lh: [.76, .22, .16], lw: [-.868, .495, 0], la: [.05, .087, -.99], lf: [.2, .1, .28], rf: [-.2, .1, -.22], rp: .1 });
+  P.puntC = tweak(P.kickW, { hr: [.04, -.5, 0], rh: [-.6, .5, -.1], lh: [.52, .3, .4], rf: [-.18, .5, -.3], rp: 1 }); P.puntH = tweak(P.kickH, { rh: [-.62, .3, -.3], lh: [.6, .5, .1] });
+  P.await = { lh: [.4, .52, .6] };
+  // after an exchange both use these poses: a weapon in the right hand, and the shield, if it is Thor's now, on the left arm
+  P.th1 = tweak(THUNDER.th1, { lh: [.42, .3, .44], lw: SH.lw, la: SH.la }); P.th2 = tweak(THUNDER.th2, { lh: [.56, .24, .2], lw: SH.lw, la: SH.la });
+  return P;
+})();
+
 // wind-up, contact, follow-through and the pose each move returns to
 const MOVE_POSES = {
   StandLight: ['lightW', 'lightH', 'lightF', 'idle'], StandHeavy: ['over', 'smash', 'smashF', 'idle'], StandKick: ['kickW', 'kickH', 'kickH', 'idle'],
   CrouchLight: ['pokeW', 'pokeH', 'pokeH', 'crouch'], CrouchHeavy: ['riseW', 'riseH', 'riseF', 'crouch'], CrouchKick: ['lowKickW', 'lowKickH', 'lowKickH', 'crouch'],
   AirLight: ['airLightW', 'airLightH', 'airLightH', 'down'], AirHeavy: ['airHeavyW', 'airHeavyH', 'airHeavyF', 'down'],
+  ShieldBash: ['bashW', 'bashH', 'bashF', 'idle'], ShieldSmash: ['smashW', 'smashH', 'smashL', 'idle', 'smashU'], FlyingKick: ['flyW', 'flyH', 'flyL', 'idle', 'flyU'], LowCross: ['crossW', 'crossH', 'crossH', 'crouch'], LeapingStrike: ['leapW', 'leapH', 'leapH', 'crouch'], ShinKick: ['shinW', 'shinH', 'shinH', 'crouch'],
 };
 // The contact pose falls exactly on the first frame that can hit, so what you see is what the rules check.
 function moveKeys(P, m, from, left) {
-  const [w, h, f, end] = MOVE_POSES[m.Name], q = n => left ? mirrorPose(P[n]) : P[n], hit = m.Startup + 1, out = m.Startup + m.Active;
+  const [w, h, f, end, up] = MOVE_POSES[m.Name], q = n => left ? mirrorPose(P[n]) : P[n], hit = m.Startup + 1, out = m.Startup + m.Active;
+  if (up) return [[0, from], [m.Startup * .4, q(w), 'out'], [m.Startup * .75, q(up), 'out'], [hit, q(h), 'in'], [out, q(h)], [out + 7, q(f), 'in'], [out + m.Recovery * .5, q(f)], [m.total + 1, P[end]]];      // a leap: up, held while it can hit, and down
   return [[0, from], [m.Startup * .55, q(w), 'out'], [hit, q(h), 'in'], [out + .5, q(f), 'out'], [out + m.Recovery * .4, q(f)], [m.total + 1, P[end]]];
 }
 
 /* ============================================================================
    FIGHTERS ON SCREEN - reads the rules' state, never changes it
    ========================================================================== */
-function throwKeys(P, k, from, windup) { const W = WEAPONS[k], q = n => k ? mirrorPose(P[n]) : P[n], hit = windup + 1; return [[0, from], [windup * .6, q('th1'), 'out'], [hit, q('th2'), 'in'], [hit + W.recovery * .4, q('th2')], [windup + W.recovery + 1, P.idle]]; }
+function throwKeys(P, k, from, windup) { const W = WEAPONS[k], q = n => k && !sim.swapped ? mirrorPose(P[n]) : P[n], hit = windup + 1; return [[0, from], [windup * .6, q('th1'), 'out'], [hit, q('th2'), 'in'], [hit + W.recovery * .4, q('th2')], [windup + W.recovery + 1, P.idle]]; }
 const M = 1 / (UNITS * 100);           // rule units to metres
+const isFist = m => /^(LowCross|LeapingStrike)$/.test(m.Name), isKick = m => m.Button === 'Kick' && !isFist(m);      // Ironvow's punches
+// Ironvow's catch and throw: the hand is out on the first frame that can catch, and the hammer leaves it on the frame the rules release it
+const catchKeys = (P, from) => { const C = IRONVOW.catch, a = C.windup, b = a + C.open; return [[0, from], [a * .6, P.catchW, 'out'], [a + 1, P.catchO, 'in'], [b, P.catchO], [b + C.recovery * .3, P.catchMiss, 'out'], [b + C.recovery + 1, P.idle]]; };
+const hurlKeys = (P, from) => { const H = IRONVOW.hurl; return [[0, from], [H.startup * .4, P.hurlW, 'out'], [H.startup * .82, P.hurlW], [H.startup + 1, P.hurlH, 'in'], [H.startup + H.recovery * .4, P.hurlH], [H.startup + H.recovery + 1, P.idle]]; };
+const tossKeys = (P, from) => { const T = IRONVOW.toss; return [[0, from], [T.startup * .4, P.tossG, 'out'], [T.startup * .78, P.tossW, 'out'], [T.startup + 1, P.tossH, 'in'], [T.startup + T.recovery * .4, P.tossH], [T.startup + T.recovery + 1, P.idle]]; };
+const puntKeys = (P, from) => { const T = IRONVOW.punt; return [[0, from], [T.startup * .3, P.puntW, 'out'], [T.startup * .62, P.puntW], [T.startup * .82, P.puntC], [T.startup + 1, P.puntH, 'in'], [T.startup + T.recovery * .35, P.puntH], [T.startup + T.recovery + 1, P.idle]]; };
+const _m1 = new THREE.Matrix4(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
 class FighterView {
-  constructor(i, parts, weapon, cfg, poses, col) {
-    this.i = i; this.cfg = cfg; this.P = poses; this.rig = new Rig(); this.mat = paintMaterial({ rim: .55 }); this.wmat = paintMaterial({ rim: .35 }); meshRig(this.rig, parts, this.mat); this.rig.gripOff = -.22;
+  constructor(i, parts, weapon, cfg, poses, col, offhand = null) {
+    this.i = i; this.cfg = cfg; this.P = poses; this.rig = new Rig(); this.mat = paintMaterial({ rim: .55, edge: 0xff7a30 }); this.wmat = paintMaterial({ rim: .35, edge: 0xff7a30 }); meshRig(this.rig, parts, this.mat); this.rig.gripOff = -.22;
     const w = new THREE.Mesh(weapon, this.wmat); w.scale.setScalar(cfg.size); w.position.y = cfg.grip; w.castShadow = true; w.frustumCulled = false; w.customDepthMaterial = this.wmat.userData.depth; this.rig.weapon.add(w); scene.add(this.rig.root); this.hammer = w;
-    if (sim.spec[i].armed) { this.rig.dual = true; const a = this.axe = new THREE.Mesh(axeGeo(), paintMaterial({ rim: .35 })), A = CONFIG.axe; a.scale.setScalar(A.size); a.position.y = A.grip; a.castShadow = true; a.frustumCulled = false; a.customDepthMaterial = a.material.userData.depth; this.rig.off.add(a); this.trail2 = new Trail(COL.amber, 18, 4); }
+    if (sim.spec[i].armed) { this.rig.dual = true; const a = this.axe = new THREE.Mesh(axeGeo(), paintMaterial({ rim: .35 })), A = CONFIG.axe; a.scale.setScalar(A.size); a.position.y = A.grip; a.castShadow = true; a.frustumCulled = false; a.customDepthMaterial = a.material.userData.depth; this.rig.off.add(a); }
+    if (offhand) { this.rig.dual = true; this.omat = paintMaterial({ rim: .35, edge: 0xff7a30 }); this.offhand = new PlateShield(offhand, this.omat); this.rig.off.add(this.offhand); if (parts.cape) this.cape = new Cape(this.rig.chest, this.mat); }
+    if (this.axe || offhand) this.trail2 = new Trail(this.axe ? COL.amber : col, 18, 4);
     this.trail = new Trail(col, 18, 4); this.tip = V(); this.base = V(); this.from = pose(); this.reset();
   }
   reset() { this.state = this.move = -1; this.frame = 0; this.walk = 0; this.phase = 0; this.flash = 0; this.lag = this.shown = 1; this.keep = 0; this.rig.cur.set(this.P.idle); this.trail.pts.length = 0; if (this.trail2) this.trail2.pts.length = 0; }
+  // the shield leaves his arm for his boot (on = 'foot'), for both his hands ('hands'), or for the place where the rules will release it (k from 0 to 1): it hangs there for him to punch, or drops flat in front of his foot
+  hang(f, k, p, on = '') { const o = this.rig.root; f.updateMatrix(); _m1.copy(o.matrixWorld).invert().multiply(f.matrixWorld).decompose(f.position, f.quaternion, _a); f.scale.set(1, 1, 1); o.add(f); const flat = p.state === ST.Punt, w = flat ? IRONVOW.punt : IRONVOW.toss; if (on === 'foot') { this.rig.ftR.getWorldPosition(_a); _a.x += p.facing * .16; } else _a.set(o.position.x + p.facing * (w.from || 6000) * M, w.height * M, .3); o.worldToLocal(_a);
+    if (on === 'hands') { const R = this.rig; _e.set(0, 1, 0).transformDirection(_m1.copy(o.matrixWorld).invert().multiply(R.weapon.matrixWorld)); _a.copy(R.handL).add(R.handR).multiplyScalar(.5); R.chest.localToWorld(_a); o.worldToLocal(_a).addScaledVector(_e, SHIELD_R * .9); _f.set(-1, 0, 0).addScaledVector(_e, _e.x).normalize(); _q1.setFromRotationMatrix(_m1.makeBasis(_g.crossVectors(_e, _f), _e, _f)); f.position.lerp(_a, k); f.quaternion.slerp(_q1, k); f.updateMatrixWorld(true); return; }      // edge first, its face to the camera
+    f.position.lerp(_a, k); _q1.setFromAxisAngle(_up, (flat ? 0 : on ? 1.2 : DISC_YAW) - Math.PI / 2 + CONFIG.turn); if (flat) _q1.multiply(_q2.setFromAxisAngle(_a.set(1, 0, 0), DISC_FLAT)); f.quaternion.slerp(_q1, k); f.updateMatrixWorld(true); }
+  // just after an exchange, a weapon still on its way from the other's hand to this one, in an arc of the given height
+  arrive(mesh, slot, lift) {
+    const k = 1 - Duel.trade, from = Duel.views[1 - this.i]; if (Duel.trade <= 0 || !from) return; from.rig[slot].getWorldPosition(_a); mesh.getWorldPosition(_b); _a.lerp(_b, smooth(k)); _a.y += Math.sin(Math.PI * k) * lift; _a.z += Math.sin(Math.PI * k) * .7; mesh.parent.worldToLocal(_a); mesh.position.copy(_a); mesh.updateMatrixWorld(true);
+  }
   show(alpha, dt, real) {
-    const p = sim.f[this.i], P = this.P, R = this.rig, T = R.tgt, ft = Math.max(0, p.frame - (Duel.ticked ? 1 - alpha : 0)), t = uTime.value;
+    const p = sim.f[this.i], bearer = sim.bearer() === this.i, P = sim.swapped ? VOW : this.P, R = this.rig, T = R.tgt, ft = Math.max(0, p.frame - (Duel.ticked ? 1 - alpha : 0)), t = uTime.value;
     const x = lerp(p.px, p.x, alpha) * M, y = lerp(p.py, p.y, alpha) * M, reeling = p.state === ST.Hitstun || p.state === ST.Blockstun || p.state === ST.AirHit;
-    const m = sim.move(this.i), armed = !!this.axe, hasH = !armed || sim.held(this.i, 0), hasA = armed && sim.held(this.i, 1), left = armed && !!m && m.Button !== 'Kick' && !hasH && hasA && !/^(Stand|Air)Heavy/.test(m.Name); let rate = 20, walk = 0, dir = 1;
+    const m = sim.move(this.i), armed = !!this.axe, borrowed = this.cfg.shield && sim.weapons[0].state === CAUGHT, hasH = this.cfg.shield ? borrowed || sim.held(this.i, 0) : !armed || sim.held(this.i, 0), hasA = armed && sim.held(this.i, 1), left = armed && !sim.swapped && !!m && m.Button !== 'Kick' && !hasH && hasA && !/^(Stand|Air)Heavy/.test(m.Name); let rate = 20, walk = 0, dir = 1;
     if (m) {
       if (this.state !== ST.Attack || this.move !== p.move || p.frame < this.frame) this.from.set(R.cur);
       R.apply(sampleKeys(moveKeys(P, m, this.from, left), ft, R.cur));
     } else if (p.state === ST.Throw) {
       if (this.state !== ST.Throw || p.frame < this.frame) this.from.set(R.cur);
       R.apply(sampleKeys(throwKeys(P, p.throwing, this.from, p.windup), ft, R.cur));
+    } else if ((p.state === ST.Catch && !borrowed) || p.state === ST.Hurl || p.state === ST.Toss || p.state === ST.Punt) {
+      if (this.state !== p.state || p.frame < this.frame) this.from.set(R.cur); R.apply(sampleKeys((p.state === ST.Catch ? catchKeys : p.state === ST.Toss ? tossKeys : p.state === ST.Punt ? puntKeys : hurlKeys)(P, this.from), ft, R.cur));
     } else {
       switch (p.state) {
+        case ST.Catch: T.set(P.skid); rate = 18; break;
         case ST.Idle: T.set(Duel.winner === this.i ? P.win : P.idle); if (Duel.winner === this.i) rate = 7; T[1] += Math.sin(t * 2.1 + this.i * 2) * .012; T[PI.ch] += Math.sin(t * 2.1 - .5 + this.i * 2) * .025; break;
         case ST.Walk: T.set(P.idle); walk = 1; dir = Math.sign(p.vx) * p.facing || 1; break;
         case ST.Crouch: T.set(P.crouch); rate = 26; break;
@@ -1373,23 +1785,57 @@ class FighterView {
         case ST.GetUp: T.set(ft < 9 ? P.rise : P.idle); rate = 13; break;
       }
       this.walk = damp(this.walk, walk, 16, dt);
-      if (this.walk > .02) { const was = this.phase; this.phase += Math.abs(x - (this.x ?? x)) * Math.PI / (.84 * this.cfg.scale); stride(T, 0, dir, this.walk * (p.state === ST.Dash ? 1 : .9), this.phase); if (walk && Math.floor(was / Math.PI) !== Math.floor(this.phase / Math.PI)) Snd.step(this.i); }
-      if (armed && p.state <= ST.Guard) for (const k of [0, 1]) if (sim.weapons[k].state === RETURNING) { const h = k ? PI.lh : PI.rh, d = k ? PI.lw : PI.wd, sd = k ? 1 : -1; T[h] = sd * .5; T[h + 1] = .7; T[h + 2] = .46; T[d] = sd * .1; T[d + 1] = 1; T[d + 2] = .1; rate = 26; }   // open hand raised to catch
+      if (this.walk > .02) { const was = this.phase; this.phase += Math.abs(x - (this.x ?? x)) * Math.PI / (.84 * this.cfg.scale); stride(T, 0, dir, this.walk * (p.state === ST.Dash ? 1 : .9), this.phase); if (walk && Math.floor(was / Math.PI) !== Math.floor(this.phase / Math.PI)) { if (this.cfg.shield) Snd.vowStep(); else Snd.step(this.cfg.heavy ? 1 : 0); } }
+      if (sim.swapped && p.state <= ST.Walk && Duel.winner !== this.i) { T.set(P.hold.rh, PI.rh); T.set(P.hold.wd, PI.wd); }      // held up beside him, where it can be seen
+      if (borrowed && p.state <= ST.BackDash) { T.set(P.hold.rh, PI.rh); T.set(P.hold.wd, PI.wd); }
+      if (bearer && p.state <= ST.Walk && sim.disc.state === RETURNING) { T.set(P.await.lh, PI.lh); rate = 24; }
+      if (bearer && p.state <= ST.Guard && sim.disc.state === HELD && sim.disc.wait > 0) { const k = 1 - smooth(((sim.disc.kicked ? IRONVOW.punt : IRONVOW.toss).wait - sim.disc.wait) / 16); if (k > 0) { T[2] -= .2 * k; T[1] -= .06 * k; T[PI.ch] -= .16 * k; T[PI.ch + 1] += .55 * k; T[PI.lh + 1] += .12 * k; rate = 32; } }      // it slams home and rocks him back
+      if (p.state <= ST.Guard) for (const k of [0, 1]) if (sim.owner(k) === this.i && sim.weapons[k].state === RETURNING) { const l = k && !sim.swapped, h = l ? PI.lh : PI.rh, d = l ? PI.lw : PI.wd, sd = l ? 1 : -1; T[h] = sd * .5; T[h + 1] = .7; T[h + 2] = .46; T[d] = sd * .1; T[d + 1] = 1; T[d + 2] = .1; rate = 26; }   // open hand raised to catch
       R.update(reeling ? Math.max(dt, real) : dt, rate);     // the one who was hit still reacts during the freeze
     }
     this.state = p.state; this.move = p.move; this.frame = p.frame; this.x = x;
     const o = R.root, s = this.cfg.scale, shake = reeling && sim.hitstop > 0 && !settings.reduced ? Math.sin(sim.hitstop * 2.4) * .025 : 0;
-    o.position.set(x + shake, y, 0); o.rotation.y = p.facing * (Math.PI / 2 - CONFIG.turn); o.scale.set(s * p.facing, s, s); o.updateMatrixWorld(true);   // mirrored, so the weapon hand stays on the camera's side
-    this.hammer.visible = hasH; if (armed) this.axe.visible = hasA;
-    const kick = m && m.Button === 'Kick', swing = m && dt > 0 && ft > m.Startup * .6 && ft <= m.Startup + m.Active + 1.5;
+    o.position.set(x + shake, y, 0); o.rotation.y = p.facing * (Math.PI / 2 - CONFIG.turn + (p.state === ST.Hurl && this.cfg.shield ? TAU * smooth((ft / IRONVOW.hurl.startup - .3) / .65) : 0)); o.scale.set(s * p.facing, s, s); o.updateMatrixWorld(true);   // mirrored, so the weapon hand stays on the camera's side
+    if (this.offhand && !bearer) this.offhand.visible = false;
+    else if (this.offhand) {
+      // the shield. Its seams brighten on guard
+      const f = this.offhand; if (f.parent !== R.off) { R.off.add(f); f.quaternion.identity(); }
+      const on = p.state === ST.Guard || p.state === ST.Blockstun, hang = (p.state === ST.Toss || p.state === ST.Punt) && sim.disc.state === HELD, u = this.omat.userData.u.uGlow; f.visible = sim.disc.state === HELD; u.value = damp(u.value, on || hang ? 1.5 : .32, 12, real); f.position.set(0, 0, .07); f.rotation.set(0, 0, 0); o.updateMatrixWorld(true);
+      { const q = f.parent.matrixWorld.elements; if (Math.hypot(q[1], q[5]) > .3 * s) f.rotation.z = Math.atan2(-q[1], q[5]); f.updateMatrixWorld(true); }      // upright on his arm, unless it is lying flat
+      // his body in the shield's own space: whatever would cut through it pushes it forward
+      let push = 0; for (const [n, y, rad, bx = 0, bz = 0] of [[R.chest, .1, .27], [R.chest, .34, .3], [R.chest, .3, .1, -.15, .2], [R.chest, .3, .1, .15, .2], [R.hips, 0, .1, -.15, .2], [R.hips, 0, .1, .15, .2], [R.head, .17, .2], [R.thL, -.2, .19], [R.snL, 0, .15], [R.snL, -.25, .13], [R.ftL, -.05, .1, 0, .16], [R.thR, -.25, .18], [R.snR, 0, .15], [R.snR, -.25, .13]]) { _a.set(bx, y, bz).applyMatrix4(n.matrixWorld); f.worldToLocal(_a); const d = Math.max(0, Math.hypot(_a.x, _a.y) - SHIELD_R); if (d < rad * .9 && _a.z > -.35) push = Math.max(push, _a.z + Math.sqrt(rad * rad - d * d) - .03); }
+      this.push = damp(this.push || 0, Math.min(push, .42), 60, real); f.position.z = .07 + this.push; f.updateMatrixWorld(true);
+      const e = f.matrixWorld.elements, low = e[13] - SHIELD_R * Math.hypot(e[1], e[5]) - .1 * Math.abs(e[9]), lift = CONFIG.ironvow.clear - low; if (lift > 0 && (!hang || p.state === ST.Punt)) { const q = f.parent.matrixWorld.elements, s2 = s * s; f.position.set(q[1] * lift / s2, q[5] * lift / s2, .07 + this.push + q[9] * lift / s2); f.updateMatrixWorld(true); }
+      if (m && m.Lift && f.visible) { const out = m.Startup + m.Active, kick = isKick(m), k = kick ? smooth((ft - m.Startup * .45) / (m.Startup * .4)) * (1 - smooth((ft - out - 1) / 7)) : smooth((ft - 1) / 7) * (1 - smooth((ft - out - m.Recovery * .45) / 10)); if (k > 0) { this.hang(f, k, p, kick ? 'foot' : 'hands'); u.value = Math.max(u.value, 1.5 * k); } }
+      if (hang) this.hang(f, p.state === ST.Punt ? smooth((ft - IRONVOW.punt.startup * .62) / 6) : smooth((ft - 1) / 5), p); const g = p.state === ST.Hurl && borrowed ? .5 + .5 * Math.sin(p.frame * (settings.reduced ? .2 : .7)) : 0; this.wmat.userData.u.uTint.value.setRGB(g * .02, g * .3, g * .26); }      // a warning glow before he throws
+    if (this.cape) this.cape.show(R.cur, x, y, p, dt);
+    // Thor holds Skyrender in his left hand, or in his right while he has the shield
+    this.hammer.visible = hasH; this.hammer.position.set(0, this.cfg.grip, 0); if (armed) { this.axe.visible = hasA; const hand = sim.swapped ? R.weapon : R.off; if (this.axe.parent !== hand) hand.add(this.axe); }
+    if (sim.owner(0) === this.i && hasH) this.arrive(this.hammer, 'weapon', .9); if (bearer && this.offhand && this.offhand.visible) this.arrive(this.offhand, 'off', .1);
+    const kick = m && isKick(m), swing = m && dt > 0 && ft > m.Startup * .6 && ft <= m.Startup + m.Active + 1.5;
     const mark = (tr, node, tip, base, z) => { this.tip.set(0, tip, z).applyMatrix4(node.matrixWorld); this.base.set(0, base, 0).applyMatrix4(node.matrixWorld); if (swing) tr.add(this.base, this.tip); };
-    if (hasA && !kick && (left || m && /^(Stand|Air)Heavy/.test(m.Name))) mark(this.trail2, R.off, CONFIG.axe.tip, CONFIG.axe.base, 0);
-    if (kick) mark(this.trail, R.ftR, 0, .2, .24); else if (hasH) mark(this.trail, R.weapon, this.cfg.tip, this.cfg.base, 0);
+    if (hasA && !kick && (left || m && (sim.swapped || /^(Stand|Air)Heavy/.test(m.Name)))) mark(this.trail2, sim.swapped ? R.weapon : R.off, CONFIG.axe.tip, CONFIG.axe.base, 0);
+    if (kick) mark(this.trail, R.ftR, 0, .2, .24); else if (m && isFist(m)) mark(this.trail, R.weapon, .13, -.13, 0); else if (m && m.Lift) mark(this.trail, R.weapon, SHIELD_R * 1.7, .1, 0); else if (this.cfg.shield && bearer) { if (sim.disc.state === HELD) mark(this.trail, R.off, SHIELD_R * .8, -SHIELD_R * .8, .07); } else if (hasH) mark(this.trail, R.weapon, this.cfg.tip, this.cfg.base, 0);
     this.trail.update(dt); if (this.trail2) this.trail2.update(dt);
     this.flash = Math.max(0, this.flash - real * 7); this.mat.userData.u.uFlash.value = this.flash * (settings.reduced ? .03 : .06);
   }
 }
 
+/* ---- his shield in the air: driven face first by his fist, whole while it can still hurt. After a blow it breaks into its plates, which swirl home and lock together again. Kicked instead, it stays whole and spins flat all the way ---- */
+const DISC_YAW = .95, DISC_FLAT = -.95;      // how far its face is turned from the camera towards the way it flies; how far a kicked one is tipped onto its back
+class DiscView {
+  constructor(size) { this.mat = paintMaterial({ rim: .35, edge: 0x35ffd8 }); const g = this.g = new PlateShield(shieldGeo(), this.mat); g.scale.setScalar(size); g.visible = false; this.mat.userData.u.uGlow.value = 1.4; scene.add(g); this.trail = new Trail(COL.teal, 14, 3); this.a = V(); this.b = V(); this.rest(); }
+  rest() { this.z = .3; this.far = this.t = this.turned = 0; this.face = 0; }
+  show(alpha, dt) {
+    const d = sim.disc, t = Duel.ticked ? alpha : 1, g = this.g; this.trail.update(dt); g.visible = d.state !== HELD; if (!g.visible) { this.rest(); return; }
+    const x = lerp(d.px, d.x, t) * M, p = sim.f[Math.max(0, sim.bearer())], gap = Math.abs(x - p.x * M); let y = lerp(d.py, d.y, t) * M; if (!this.face) this.face = d.dir; this.t += dt; const home = d.state === RETURNING; if (home) this.turned += dt;
+    if (d.hit && home) { if (!this.far) this.far = Math.max(gap, .01); const k = Math.sin(Math.PI * clamp(1 - gap / this.far, .06, 1)) ** .6; y += .25 * k; if (d.kicked) g.forge(null); else g.forge(i => k * (i === 6 ? .5 : .8), this.t * (settings.reduced ? 3 : 7), .52); } else g.forge(null);
+    this.z = damp(this.z, CONFIG.flyZ, 14, dt); g.position.set(x, y, this.z); const spin = home && !d.hit ? TAU * smooth(this.turned / .4) : 0;      // if it missed, it wheels round once and comes back whole
+    g.rotation.set(0, this.face * DISC_YAW + spin, home ? 0 : this.face * -.12 * smooth(this.t / .2));
+    if (d.kicked) g.rotation.set(DISC_FLAT, 0, -this.face * this.t * (settings.reduced ? 6 : 24));
+    if (dt > 0) { this.a.copy(g.position); this.b.copy(this.a); this.a.y -= .16; this.b.y += .16; this.trail.add(this.a, this.b); }
+  }
+}
 /* ---- weapons in the air and on the ground ---- */
 class ThrownView {
   constructor(k, geo, cfg, col) { this.k = k; this.cfg = cfg; this.g = new THREE.Group(); this.turn = new THREE.Group(); const m = new THREE.Mesh(geo, paintMaterial({ rim: .35 })); m.scale.setScalar(cfg.size); m.position.y = -cfg.mid; m.castShadow = true; m.customDepthMaterial = m.material.userData.depth; this.turn.add(m); this.g.add(this.turn); scene.add(this.g); this.trail = new Trail(col, 16, 3); this.a = V(); this.b = V(); this.spin = 0; this.z = CONFIG.flyZ; this.arc = 0; }
@@ -1400,7 +1846,7 @@ class ThrownView {
     if (w.state === RETURNING && Math.random() < .5) Bolts.strike(V(p.x + rand(-.6, .6), p.y + 3.2, p.z), p, .08, .16, 1.3);
   }
   show(alpha, dt) {
-    const w = sim.weapons[this.k], stuck = w.state === STUCK, flying = w.state !== HELD && w.state !== LYING && !stuck; this.g.visible = w.state !== HELD; this.trail.update(dt); if (!this.g.visible) { this.spin = 0; this.z = CONFIG.flyZ; return; }
+    const w = sim.weapons[this.k], stuck = w.state === STUCK, flying = w.state !== HELD && w.state !== LYING && !stuck; this.g.visible = w.state !== HELD && w.state !== CAUGHT; this.trail.update(dt); if (!this.g.visible) { this.spin = 0; this.z = CONFIG.flyZ; return; }
     this.z = damp(this.z, flying ? CONFIG.flyZ : stuck ? CONFIG.stuckZ : .45, stuck ? 40 : 14, dt);
     const t = Duel.ticked ? alpha : 1; this.g.position.set(lerp(w.px, w.x, t) * M, lerp(w.py, w.y, t) * M, this.z); this.turn.rotation.y = w.dir * Math.PI / 2;
     if (stuck) this.spin = -w.dir * 1.95;   // head in his body, handle towards Thor
@@ -1414,9 +1860,9 @@ class ThrownView {
    CONTROLS - keyboard and gamepad become the rules' button bits
    ========================================================================== */
 const KEYS = {
-  KeyA: IN.Left, KeyD: IN.Right, KeyW: IN.Up, KeyS: IN.Down, KeyJ: IN.Light, KeyK: IN.Heavy, KeyL: IN.Kick, KeyI: IN.Guard, Space: IN.Dash, KeyU: IN.Hammer, KeyO: IN.Axe,
+  KeyA: IN.Left, KeyD: IN.Right, KeyW: IN.Up, KeyS: IN.Down, KeyJ: IN.Light, KeyK: IN.Heavy, KeyL: IN.Kick, KeyI: IN.Guard, Space: IN.Dash, KeyU: IN.Hammer, KeyO: IN.Axe, KeyM: IN.Swap,
 };
-const PAD = { 12: IN.Up, 13: IN.Down, 14: IN.Left, 15: IN.Right, 2: IN.Light, 3: IN.Heavy, 0: IN.Kick, 5: IN.Guard, 7: IN.Dash, 4: IN.Hammer, 6: IN.Axe };
+const PAD = { 12: IN.Up, 13: IN.Down, 14: IN.Left, 15: IN.Right, 2: IN.Light, 3: IN.Heavy, 0: IN.Kick, 5: IN.Guard, 7: IN.Dash, 4: IN.Hammer, 6: IN.Axe, 8: IN.Swap };
 const Input = {
   held: new Set(), tapped: 0, pad: 0, start: false,
   clear() { this.held.clear(); this.tapped = 0; },
@@ -1437,21 +1883,45 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.key === 'Meta') Input.clear(); Input.held.delete(e.code); });
 addEventListener('blur', () => Input.clear());
-document.addEventListener('visibilitychange', () => { if (document.hidden && Game.state === 'play' && !UI.open) UI.toggleMenu(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden || Game.state !== 'play') return; if (Duel.online) Input.clear(); else if (!UI.open) UI.toggleMenu(); });      // a fight with a friend goes on: see background()
 addEventListener('resize', () => { if (composer) resize(); });
 
 /* ============================================================================
    THE FIGHT - fixed 60 steps a second, drawn in between
    ========================================================================== */
 const Game = { state: 'boot' };
+// who can be chosen on the title screen, for either side: the rules' numbers, the computer that plays him, his health bar, what is said about him, and his controls.
+const ROSTER = {
+  thor: { spec: THOR, brain: ThunderBrain, bar: '#df5a3f,#a52d20', about: 'Thor carries a hammer and a storm axe, and can throw both.', tip: 'Guard or duck when his arm goes back, then strike before his weapons return.',
+    keys: [['J', 'Quick swing'], ['K', 'Heavy swing, both weapons'], ['L', 'Kick'], ['U', 'Throw hammer, call it back'], ['O', 'Throw storm axe']] },
+  hrimgar: { spec: HRIMGAR, brain: Brain, bar: '#8fd6ff,#3f86c4', about: 'Hrimgar the Frost-Bound is slow and huge, with the most health.', tip: 'Hold I to guard his swings, then strike while he recovers.',
+    keys: [['J', 'Quick swing'], ['K', 'Heavy club swing'], ['L', 'Kick']], note: 'Hrimgar throws nothing. Dash or jump in to get close.' },
+  ironvow: { spec: IRONVOW, brain: VowBrain, bar: '#e0935c,#9a4f24', about: 'Ironvow is sworn to a round shield that stops blows from the front, and he can throw it. He can kick it too, and catch Thor\'s hammer.', tip: 'Sweep low or throw to get past the shield, and strike while it is in the air.',
+    keys: [['J', 'Shield bash'], ['K', 'Leap and smash with the shield, both hands'], ['L', 'Flying kick behind the shield'], ['U', 'Kick shield; it comes back'], ['O', 'Throw shield; it comes back']], ground: true },
+};
+// the two sides are never the same fighter: Thor's weapons and Ironvow's shield exist only once in the rules
+const pair = () => { for (const [k, d] of [['me', 'thor'], ['foe', 'ironvow']]) if (!Object.hasOwn(ROSTER, settings[k])) settings[k] = d; if (settings.me === settings.foe) settings.foe = settings.me === 'thor' ? 'ironvow' : 'thor'; return [ROSTER[settings.me], ROSTER[settings.foe]]; };
+// how each body looks and sounds when it hits or is hit
+const LOOKS = {
+  Thor: { col: COL.blue, flash: 0x7db4ff, chips: () => {}, strike: null, effort: () => Snd.grunt(.3), hurt: () => Snd.grunt(.4), win: () => Snd.battlecry() },
+  Hrimgar: { col: COL.ice, flash: 0xaee4ff, chips: (p, n, o) => iceDebris.burst(p, n, DC.ice, o), strike: null, effort: () => Snd.bossGrunt(), hurt: () => Snd.bossGrunt(), win: () => Snd.roar() },
+  [IRONVOW.name]: { col: COL.teal, flash: 0x5fe8d6, chips: (p, n) => { fxEmbers(p, Math.ceil(n / 2), COL.copper, .2, 2); fxEmbers(p, Math.ceil(n / 4), COL.teal, .2, 2); }, strike: (h, m) => { (isFist(m) || isKick(m)) && !m.Lift ? Snd.vowPunch(h) : Snd.vowHit(h); }, effort: () => Snd.vowGrunt(), hurt: () => Snd.vowGrunt(), win: () => Snd.arrive() },
+};
+const nameOf = i => sim.spec[i].name, look = i => LOOKS[nameOf(i)], thorAt = () => sim.thor();      // sides: 0 is the player, 1 the opponent; -1 if he isn't in this fight
 const sim = new DuelSim(parseMoves(MOVES_CSV), [THOR, HRIMGAR]), STEP = 1 / 60;
 const Duel = {
-  match: null, brain: null, winner: -1,
-  views: [], thrown: [], acc: 0, ticked: false, pending: 0, boxes: false, frozen: false, slow: false, dummy: 0,
-  reset() { sim.reset(); this.acc = 0; this.ticked = false; this.pending = 0; Input.clear(); this.views.forEach(v => v.reset()); this.thrown.forEach(v => { v.trail.pts.length = 0; v.spin = 0; }); clearFX(); cam.snap = true; },
+  match: null, brain: null, winner: -1, me: 0, online: false, trade: 0,      // trade: 1 to 0 while exchanged weapons fly across
+  cast: {}, disc: null, views: [], thrown: [], acc: 0, ticked: false, pending: 0, boxes: false, frozen: false, slow: false, dummy: 0,
+  // put the right bodies on stage
+  stage() { for (const i of [0, 1]) { const want = this.cast[nameOf(i)]; want.i = i; this.views[i] = want; } Snd.heroic = this.views.includes(this.cast[IRONVOW.name]); },
+  showViews(alpha, dt, real) {
+    this.stage(); this.trade = Math.max(0, this.trade - real / CONFIG.trade); for (const v of this.views) v.show(alpha, dt, real);
+    for (const n in this.cast) { const v = this.cast[n], on = this.views.includes(v); v.rig.root.visible = on; if (on) continue; v.trail.pts.length = 0; if (v.trail2) v.trail2.pts.length = 0; v.trail.m.visible = false; if (v.trail2) v.trail2.m.visible = false; } this.disc.show(alpha, dt);
+  },
+  reset() { sim.reset(); this.trade = 0; this.stage(); for (const n in this.cast) this.cast[n].reset(); this.acc = 0; this.ticked = false; this.pending = 0; Input.clear(); this.disc.trail.pts.length = 0; this.thrown.forEach(v => { v.trail.pts.length = 0; v.spin = 0; }); clearFX(); cam.snap = true; },
   // a match against the computer, or training when `match` is null
-  begin(fight) { this.match = fight ? { round: 0, wins: [0, 0], phase: 'intro', t: 0, clock: 0 } : null; this.brain = fight ? new Brain(1, settings.level) : null; this.frozen = this.slow = this.boxes = false; this.dummy = 0; const wide = { ...STAGE, startGap: CONFIG.startGap * UNITS }; sim.stage = fight ? { ...wide, training: false, rounds: true, power: [100, LEVELS[settings.level].power] } : wide; if (fight) this.nextRound(); else { this.winner = -1; this.reset(); } },
-  nextRound() { const m = this.match; m.round++; m.phase = 'intro'; m.t = 0; m.clock = CONFIG.match.seconds * 60; this.winner = -1; this.brain.reset(); this.reset(); UI.banner(m.wins[0] === m.wins[1] && m.wins[0] === CONFIG.match.wins - 1 ? 'Final round' : 'Round ' + m.round); Snd.horn([[110, 0, .5], [146.8, .35, .7]], .2); },
+  begin(fight, net = null) { const [me, foe] = net ? net.who.map(id => ROSTER[id]) : pair(); this.me = net ? net.me : 0; this.online = !!net; sim.spec = [me.spec, foe.spec]; [me, foe].forEach((w, i) => { UI.side[i].fill.style.background = `linear-gradient(${w.bar})`; }); this.match = fight ? { round: 0, wins: [0, 0], phase: 'intro', t: 0, clock: 0 } : null; this.brain = fight && !net ? new foe.brain(1, settings.level) : null; this.frozen = this.slow = this.boxes = false; this.dummy = 0; const wide = { ...STAGE, startGap: CONFIG.startGap * UNITS }; sim.stage = fight ? { ...wide, training: false, rounds: true, power: [100, net ? 100 : LEVELS[settings.level].power] } : wide; if (fight) this.nextRound(); else { this.winner = -1; this.reset(); } },
+  nextRound() { const m = this.match; m.round++; m.phase = 'intro'; m.t = 0; m.clock = CONFIG.match.seconds * 60; this.winner = -1; if (this.brain) this.brain.reset(); this.reset(); UI.banner(m.wins[0] === m.wins[1] && m.wins[0] === CONFIG.match.wins - 1 ? 'Final round' : 'Round ' + m.round); Snd.horn([[110, 0, .5], [146.8, .35, .7]], .2); },
   foe() { return this.brain ? this.brain.input(sim) : dummyInput(this.dummy, sim); },
   // after each step: has somebody been beaten, or has time run out?
   referee() {
@@ -1459,73 +1929,215 @@ const Duel = {
     if (m.phase === 'intro') { if (m.t >= C.intro) { m.phase = 'fight'; UI.banner('Fight!', true); Snd.battlecry(); } return; }
     if (m.phase === 'fight') {
       if (sim.hitstop === 0) m.clock--; const down = sim.f.map(p => p.health === 0); if (!down[0] && !down[1] && m.clock > 0) return;
-      const share = sim.f.map((p, i) => p.health * sim.spec[1 - i].maxHealth), w = share[0] === share[1] ? -1 : share[0] > share[1] ? 0 : 1; m.phase = 'after'; m.t = 0; m.ko = down[0] || down[1]; m.winner = w; if (w >= 0) m.wins[w]++;
+      const share = sim.f.map((p, i) => p.health * sim.spec[1 - i].maxHealth), w = share[0] === share[1] ? -1 : share[0] > share[1] ? 0 : 1; m.phase = 'after'; m.t = 0; sim.endRound(); m.ko = down[0] || down[1]; m.winner = w; if (w >= 0) m.wins[w]++;
       UI.banner(m.ko ? (w < 0 ? 'Both are down' : 'Down!') : 'Time'); if (m.ko) { Feel.shake(.8); Snd.hammerFinisher(); } return;
     }
     if (m.phase === 'after') {
-      if (m.t === 75) { this.winner = m.winner; UI.banner(m.winner < 0 ? 'Draw' : ['Thor', 'Hrimgar'][m.winner] + ' wins the round'); if (m.winner === 1) Snd.roar(); else if (!m.winner) Snd.battlecry(); }
+      if (m.t === 75) { this.winner = m.winner; UI.banner(m.winner < 0 ? 'Draw' : nameOf(m.winner) + ' wins the round'); if (m.winner >= 0) look(m.winner).win(); }
       if (m.t < C.after) return; if (Math.max(...m.wins) >= C.wins) { m.phase = 'over'; UI.result(m); } else this.nextRound();
     }
   },
   step() {
-    let one = Input.take(), two = this.foe(); if (this.match && this.match.phase !== 'fight') one = two = 0;
+    let one, two; if (this.online) { const both = Net.inputs(); if (!both) return false; [one, two] = both; } else { one = Input.take(); two = this.foe(); } if (this.match && this.match.phase !== 'fight') one = two = 0;
     const before = sim.f.map(p => p.state), frozen = sim.hitstop > 0, was = sim.weapons.map(w => w.state);
-    sim.step(one, two); this.ticked = !frozen; if (this.match) this.referee();
-    for (const e of sim.events) this.hit(e); if (frozen) return;
+    sim.step(one, two); this.ticked = !frozen; if (this.match) this.referee(); this.stage(); if (this.online) Net.check();
+    for (const e of sim.events) e.kind ? this.told(e) : this.hit(e); if (frozen) return;
+    const ti = thorAt();
     sim.weapons.forEach((w, k) => {
-      if (w.state === was[k]) return; const at = _g.set(w.x * M, w.y * M, .2), col = k ? COL.amber : COL.blue;
-      if (was[k] === HELD) { k ? Snd.axeThrow() : Snd.hammerThrow(); Snd.grunt(.3, k ? .9 : 1); } if (w.state === RETURNING) { k ? Snd.axeCall() : Snd.hammerCall(); fxEmbers(at, 8, col, .2, 1.6); if (was[k] === STUCK) { at.z = CONFIG.flyZ; fxSparks(at, _h.set(-w.dir, 0, .3), 18, col, 7); iceDebris.burst(at, 10, DC.ice, { speed: 2.5, up: 4, size: .09, dx: -w.dir * 2, life: 1.4 }); Feel.shake(.2); } }
+      if (w.state === was[k]) return; const oi = sim.owner(k), at = _g.set(w.x * M, w.y * M, .2), col = k ? COL.amber : COL.blue;
+      if (was[k] === HELD) { k ? Snd.axeThrow() : Snd.hammerThrow(); oi === ti ? Snd.grunt(.3, k ? .9 : 1) : look(oi).effort(); } if (w.state === RETURNING) { k ? Snd.axeCall() : Snd.hammerCall(); fxEmbers(at, 8, col, .2, 1.6); if (was[k] === STUCK) { at.z = CONFIG.flyZ; fxSparks(at, _h.set(-w.dir, 0, .3), 18, col, 7); look(1 - oi).chips(at, 10, { speed: 2.5, up: 4, size: .09, dx: -w.dir * 2, life: 1.4 }); Feel.shake(.2); } }
       if (w.state === RETURNING && WEAPONS[k].storm) { at.z = CONFIG.flyZ; Bolts.strike(V(at.x + rand(-.5, .5), at.y + 4, at.z), at, .16, .32, 1.3); flashAt(at, 0x9cc8ff, 60, .25); Decals.ring(at, 1.8, COL.blue, .45); fxSparks(at, _h.set(-w.dir, 0, .3), 16, COL.blue, 8); Feel.shake(.3); Snd.axeStorm(); }
       if (w.state === LYING) { fxDust(at, 6, .15, 1.6); fxSparks(at, _h.set(w.dir, 0, 0), 6, col, 4); stoneDebris.burst(at, k ? 6 : 3, DC.stone, { speed: 2, up: 3, size: .07 }); Snd.landed(k); }
-      if (w.state === HELD) { const p = sim.f[0]; at.set(p.x * M + p.facing * .3, p.y * M + 1.3, .3); fxSparks(at, _h.set(-w.dir, 0, .2), 10, col, 5); k ? Snd.axeCatch() : Snd.hammerCatch(); Feel.shake(.12); }
+      if (w.state === HELD) { const p = sim.f[oi]; at.set(p.x * M + p.facing * .3, p.y * M + 1.3, .3); fxSparks(at, _h.set(-w.dir, 0, .2), 10, col, 5); k ? Snd.axeCatch() : Snd.hammerCatch(); Feel.shake(.12); }
     });
     sim.f.forEach((p, i) => {
       if (Math.abs(p.push) > 2500 && p.y === 0 && sim.frame % 2 === 0) fxDust(_f.set(p.x * M, 0, .2), 4, .25, 2);   // feet scraping along the floor
-      const m = sim.move(i), at = _f.set(p.x * M, 0, 0); if (m && p.frame === Math.max(1, m.Startup - 3)) { Snd.whoosh(m.Button === 'Heavy' ? 1 : 0, m.Button === 'Kick' ? .7 : 1); if (m.Button === 'Heavy') i ? Snd.bossGrunt() : Snd.grunt(.3); }
-      if (p.state === before[i]) return;
-      if (p.state === ST.Land) { fxDust(at, i ? 12 : 7, .3, 2.2); Snd.step(i); } if (p.state === ST.Air) fxDust(at, 5, .2, 1.8);
+      const m = sim.move(i), at = _f.set(p.x * M, 0, 0); if (m && p.frame === Math.max(1, m.Startup - 3)) { Snd.whoosh(m.Button === 'Heavy' ? 1 : 0, m.Button === 'Kick' ? .7 : 1); if (m.Button === 'Heavy' || m.Lift) look(i).effort(); }
+      if (m && m.Lift && (p.frame === idiv(m.Startup, 2) || m.Rush && p.frame === m.Startup + m.Active + 7)) { fxDust(at, 12, .3, 2.4); Snd.vowStep(); Feel.shake(.12); }      // off the floor, and back onto it
+      if (m && /^(LeapingStrike|ShieldSmash)$/.test(m.Name) && p.frame === m.Startup + 1) { const g = V((p.x + p.facing * 9000) * M, 0, .25); fxDust(g, 16, .4, 3); fxSparks(g.setY(.1), V(p.facing, .5, .3), 16, COL.teal, 7); Decals.crack(g, 1.5, COL.teal, .8, 1); Decals.ring(g, 1.7, COL.teal, .4); Snd.vowSlam(); Feel.shake(.4); }      // his fist or his shield breaks the floor
+      if (p.state === ST.Punt && p.frame === 5) { const g = V(p.x * M - p.facing * .25, 1, -1); fxBlaze(g, settings.reduced ? 12 : 46); fxEmbers(g, 22, COL.ember, .8, 3); flashAt(g, 0xff9a3c, settings.reduced ? 15 : 45, .4); Snd.erupt(false); }      // fire goes up behind him as he winds up
+      if (p.state === before[i]) return; const big = i !== ti;
+      if (p.state === ST.Land) { fxDust(at, big ? 12 : 7, .3, 2.2); Snd.step(big ? 1 : 0); } if (p.state === ST.Air) fxDust(at, 5, .2, 1.8);
       if (p.state === ST.Dash || p.state === ST.BackDash) { fxDust(at, 7, .25, 2); Snd.roll(); } if (p.state === ST.Knockdown) { fxDust(at, 18, .5, 3.2); Feel.shake(.4); Snd.step(1); }
     });
   },
+  // things Ironvow does that are not blows
+  told(e) {
+    const at = V(e.x * M, e.y * M, .2), big = sim.f[e.who];
+    if (e.kind === 'caught') { at.z = CONFIG.flyZ; fxSparks(at, V(big.facing, 0, .3), 14, COL.blue, 7); fxSparks(at, V(big.facing, .3, .3), 12, COL.teal, 6); Decals.ring(at, 1.6, COL.teal, .4); flashAt(at, 0x5fe8d6, 45, .2); Feel.shake(.35); Feel.zoom(.06); Snd.caught(); fxDust(V(big.x * M + big.facing * .3, 0, .25), 12, .35, 2.6); Numbers.show(V(at.x, 2.1, .3), 'Caught!', '#ffc071', 1.3); }
+    else if (e.kind === 'warn') { at.y = 1.8; at.z = .4; fxEmbers(at, 14, COL.ember, .3, 1.6); Decals.ring(at, 1.8, COL.ember, .45); Snd.warn(); if (e.who !== Duel.me) Numbers.show(V(at.x, 2.2, .3), 'Look out!', '#ff8a70', 1.2); }
+    else if (e.kind === 'hurl') { at.z = CONFIG.flyZ; fxSparks(at, V(big.facing, 0, .2), 16, COL.ember, 8); flashAt(at, 0xffa668, 40, .15); Snd.hammerThrow(); Snd.vowGrunt(); }
+    else if (e.kind === 'toss') { at.z = CONFIG.flyZ; fxSparks(at, V(-e.facing, 0, .3), 12, COL.teal, 6); fxSparks(at, V(e.facing, 0, .2), 8, COL.copper, 7); flashAt(at, 0x5fe8d6, 40, .15); Decals.ring(at, 1.4, COL.teal, .3); Feel.shake(.18); Snd.shieldThrow(); look(e.who).effort(); }
+    else if (e.kind === 'punt') { at.z = CONFIG.flyZ; fxSparks(at, V(e.facing, 0, .2), 18, COL.ember, 8); fxSparks(at, V(-e.facing, 0, .3), 10, COL.teal, 6); flashAt(at, 0xffa668, 45, .18); Decals.ring(at, 1.7, COL.ember, .35); fxDust(V(big.x * M, 0, .2), 10, .3, 2.6); Feel.shake(.3); Snd.vowPunch(true); Snd.shieldThrow(); Snd.vowGrunt(); }
+    else if (e.kind === 'shieldback') { at.set(big.x * M + big.facing * .4, big.y * M + 1.25, .4); fxSparks(at, V(big.facing, 0, .3), 10, COL.teal, 5); Snd.shieldCatch(); Feel.shake(.22); if (big.y === 0) fxDust(V(big.x * M - big.facing * .3, 0, .25), 8, .3, 2); }
+    else if (e.kind === 'swap') {
+      this.trade = 1; for (const i of [0, 1]) { const p = sim.f[i], c = V(p.x * M + p.facing * .3, p.y * M + 1.3, CONFIG.flyZ), col = i === sim.owner(0) ? COL.blue : COL.teal; fxSparks(c, V(p.facing, .2, .3), 16, col, 7); fxEmbers(c, 12, col, .4, 2); Decals.ring(c, 1.6, col, .4); if (i === sim.owner(0) && !settings.reduced) Bolts.strike(V(c.x, 4.5, c.z), c, .14, .28, 1.3); }
+      flashAt(at.setY(1.4), 0x9cc8ff, settings.reduced ? 15 : 45, .25); Feel.shake(.25); Snd.hammerCall(); Snd.shieldThrow(); Snd.caught(); UI.banner('Weapons exchanged', true);
+    }
+    else if (e.kind === 'dropped') { fxSparks(at, V(big.facing, 0, .2), 8, COL.blue, 4); Snd.landed(0); }
+  },
   // a thrown weapon lands: burst, shock ring and lightning in front of both fighters, in the weapon's colour
   thrownImpact(e) {
-    const x = e.x * M + e.away * .3, y = e.y * M, col = e.weapon ? COL.amber : COL.blue, n = e.guarded ? .5 : 1, at = V(x, y, CONFIG.flyZ);
+    const x = e.x * M + e.away * .3, y = e.y * M, col = [COL.blue, COL.amber, COL.teal][e.weapon], n = e.guarded ? .5 : 1, at = V(x, y, CONFIG.flyZ);
     fxSparks(at, V(-e.away, 0, .3), 22 * n, col, 8); fxSparks(at, V(e.away, 0, .3), 14 * n, col, 7); fxEmbers(at, 14 * n, col, .3, 2.6); Decals.ring(at, e.weapon ? 2.2 : 1.7, col, .45);
     flashAt(at, e.weapon ? 0xffb45e : 0x7db4ff, 50 * n, .2); Feel.shake(e.weapon ? .45 : .35);
-    if (!e.guarded) { Bolts.strike(V(x - e.away * .7, y + 1.1, CONFIG.flyZ), V(x + e.away * .2, y - .2, CONFIG.flyZ), .08, .24, 1.4); Bolts.strike(V(x + e.away * .6, y + .7, CONFIG.flyZ), V(x, y - .5, CONFIG.flyZ), .06, .2, 1.4); }
+    if (!e.guarded && e.weapon !== SHIELD) { Bolts.strike(V(x - e.away * .7, y + 1.1, CONFIG.flyZ), V(x + e.away * .2, y - .2, CONFIG.flyZ), .08, .24, 1.4); Bolts.strike(V(x + e.away * .6, y + .7, CONFIG.flyZ), V(x, y - .5, CONFIG.flyZ), .06, .2, 1.4); }
   },
+  // `look` and views by side: the attacker's colours and sounds, the other's chips and cries
   hit(e) {
     if (e.weapon >= 0) this.thrownImpact(e);
-    const p = _f.set(e.x * M, e.y * M, .3), away = _e.set(e.away, 0, .25), heavy = e.damage >= CONFIG.heavyFrom, axe = !frostHit(e) && (e.weapon === 1 || (e.weapon < 0 && sim.held(0, 1) && (heavy || !sim.held(0, 0)) && e.move.Button !== 'Kick')), frost = e.attacker === 1, hurt = V(sim.f[1 - e.attacker].x * M, p.y + .35, .3), col = frost ? COL.ice : axe ? COL.amber : COL.blue, v = this.views[1 - e.attacker];
-    if (e.guarded) { fxSparks(p, _e.set(-e.away, 0, .3), heavy ? 14 : 7, COL.white, 5); e.weapon >= 0 ? Snd.weaponBlocked(e.weapon) : Snd.shield(); Feel.shake(e.damage ? .15 : .08); Numbers.show(hurt, e.damage ? 'Blocked ' + e.damage : 'Blocked', '#c9d2dd', e.damage ? 1 : .75, e.away); return; }
-    v.flash = 1; fxSparks(p, away, heavy ? 26 : 12, col, heavy ? 9 : 6.5); fxEmbers(p, heavy ? 8 : 3, col, .18, 1.8); Numbers.show(hurt, frost ? '-' + e.damage : e.damage, frost ? '#ff8a70' : axe ? '#ffc071' : '#a9d6ff', heavy ? 1.5 : 1, e.away);   // over whoever was hurt; Thor's losses are red
-    if (!frost) iceDebris.burst(p, heavy ? 12 : 4, DC.ice, { speed: 3, up: 4.5, size: heavy ? .11 : .07, dx: e.away * 2, life: 1.6 });
-    if (e.move.Button === 'Kick') Snd.step(1); else if (axe) Snd.axeHit(heavy ? 1 : .6); else Snd.hammerHit(heavy ? 1.3 : .75); if (heavy) { Feel.shake(.5); Feel.zoom(.09); flashAt(p, frost ? 0xaee4ff : 0x7db4ff, 60, .2); if (!frost) Bolts.strike(_g.set(p.x - e.away * .5, p.y + .5, .3), _h.set(p.x + e.away * .35, p.y - .3, .3), .07, .16, 1.4); } frost ? Snd.grunt(.4) : Snd.bossGrunt();
+    const p = _f.set(e.x * M, e.y * M, .3), away = _e.set(e.away, 0, .25), heavy = e.damage >= CONFIG.heavyFrom, a = e.attacker, d = 1 - a, thor = !!sim.spec[a].armed, axe = thor && (e.weapon === 1 || (e.weapon < 0 && sim.held(a, 1) && (heavy || !sim.held(a, 0)) && e.move.Button !== 'Kick')), mine = d === Duel.me, hurt = V(sim.f[d].x * M, p.y + .35, .3), A = look(a), D = look(d), own = e.weapon < 0 && !sim.swapped && A.strike, col = axe ? COL.amber : A.col, v = this.views[d];
+    if (e.guarded) { fxSparks(p, _e.set(-e.away, 0, .3), heavy ? 14 : 7, COL.white, 5); e.weapon === SHIELD ? Snd.vowBlock() : e.weapon >= 0 ? Snd.weaponBlocked(e.weapon) : d === sim.bearer() && sim.disc.state === HELD ? Snd.vowBlock() : Snd.shield(); Feel.shake(e.damage ? .15 : .08); Numbers.show(hurt, e.damage ? 'Blocked ' + e.damage : 'Blocked', '#c9d2dd', e.damage ? 1 : .75, e.away); return; }
+    v.flash = 1; fxSparks(p, away, heavy ? 26 : 12, col, heavy ? 9 : 6.5); fxEmbers(p, heavy ? 8 : 3, col, .18, 1.8); Numbers.show(hurt, mine ? '-' + e.damage : e.damage, mine ? '#ff8a70' : axe ? '#ffc071' : '#a9d6ff', heavy ? 1.5 : 1, e.away);   // over whoever was hurt; the player's losses are red
+    D.chips(p, heavy ? 12 : 4, { speed: 3, up: 4.5, size: heavy ? .11 : .07, dx: e.away * 2, life: 1.6 });
+    if (e.weapon === SHIELD) { Snd.vowHit(true); if (!sim.disc.kicked) Snd.unlatch(); } else if (own) A.strike(heavy || e.move.Button === 'Heavy', e.move); else if (e.move.Button === 'Kick') Snd.step(1); else if (axe) Snd.axeHit(heavy ? 1 : .6); else Snd.hammerHit(heavy ? 1.3 : .75); if (heavy) { Feel.shake(.5); Feel.zoom(.09); flashAt(p, A.flash, 60, .2); if (thor || sim.swapped) Bolts.strike(_g.set(p.x - e.away * .5, p.y + .5, .3), _h.set(p.x + e.away * .35, p.y - .3, .3), .07, .16, 1.4); } D.hurt();
   },
 };
-const frostHit = e => e.attacker === 1;
 const cam = { x: 0, y: 1.2, dist: 6, snap: true, orbit: 0 };
+// on a wide title screen it looks lower, so the fighters stand above the controls
 function updateCamera(real) {
   const tanX = Math.tan(CONFIG.camera.sideFov * DEG / 2); camera.fov = 2 * Math.atan(tanX / camera.aspect) / DEG;
-  if (Game.state !== 'play') { const T = CONFIG.camera.title, wide = innerWidth > 900 ? 1 : 0; cam.orbit += real; const a = settings.reduced ? 0 : Math.sin(cam.orbit * .22) * .12; camera.position.set(-T.shift * wide + Math.sin(a) * T.dist, T.y, Math.cos(a) * T.dist); camera.lookAt(-T.shift * wide, 1.15, 0); camera.updateProjectionMatrix(); camLook.set(0, 0, 0); return; }
+  if (Game.state !== 'play') { const T = CONFIG.camera.title, wide = innerWidth > 900 ? 1 : 0; cam.orbit += real; const a = settings.reduced ? 0 : Math.sin(cam.orbit * .22) * .12; camera.position.set(-T.shift * wide + Math.sin(a) * T.dist, T.y, Math.cos(a) * T.dist); camera.lookAt(-T.shift * wide, wide ? .5 : 1.15, 0); camera.updateProjectionMatrix(); camLook.set(0, 0, 0); return; }
   const s = frameFighters(sim, tanX, camera.aspect, CONFIG.camera.near, CONFIG.camera.margin), k = cam.snap ? 1 : 1 - Math.exp(-CONFIG.camera.follow * real); cam.snap = false;
   cam.x = lerp(cam.x, s.x / 100, k); cam.y = lerp(cam.y, s.y / 100, k); cam.dist = lerp(cam.dist, s.dist / 100, k); const d = cam.dist * (1 - clamp(Feel.punch, 0, .1));
   camera.position.set(cam.x + Feel.off.x, cam.y + Feel.off.y, d); camera.rotation.set(0, 0, Feel.roll); camera.updateProjectionMatrix(); camLook.set(cam.x, 0, 0);
 }
 function simulate(real) {
-  const playing = Game.state === 'play', run = playing && !UI.open; let dt = 0, alpha = 1;
+  const playing = Game.state === 'play', online = playing && Duel.online, run = playing && (online ? Duel.match.phase !== 'over' : !UI.open); let dt = 0, alpha = 1, waits = false;
   if (run) {
     if (Duel.frozen) { Duel.acc = 0; for (; Duel.pending > 0; Duel.pending--) { Duel.step(); if (Duel.ticked) dt += STEP; } }
     else {
-      const mt = Duel.match, go = real * (Duel.slow ? CONFIG.slow : mt && mt.phase === 'after' && mt.ko && mt.t < CONFIG.match.slowFrames ? CONFIG.match.slowKo : 1); Duel.pending = 0; Duel.acc = Math.min(Duel.acc + go, STEP * 5);     // after a long hitch, drop time rather than fast-forward
-      while (Duel.acc >= STEP) { Duel.acc -= STEP; Duel.step(); } dt = sim.hitstop > 0 ? 0 : go; alpha = Duel.acc / STEP;
+      const mt = Duel.match, go = real * (Duel.slow ? CONFIG.slow : mt && mt.phase === 'after' && mt.ko && mt.t < CONFIG.match.slowFrames ? CONFIG.match.slowKo : 1) * (online && Net.lock ? Net.lock.speed : 1); Duel.pending = 0; Duel.acc = Math.min(Duel.acc + go, STEP * 5);     // after a long hitch, drop time rather than fast-forward
+      while (Duel.acc >= STEP) { if (Duel.step() === false) { Duel.acc = STEP; waits = true; break; } Duel.acc -= STEP; if (online && !Duel.online) break; } dt = sim.hitstop > 0 || waits ? 0 : go; alpha = Duel.acc / STEP;
     }
     Feel.step(Duel.frozen ? dt : real); Snd.intensity = damp(Snd.intensity, clamp(Math.max(sim.f[0].combo, sim.f[1].combo) / 5 + .2), .8, real);
   } else if (!playing) dt = real; else alpha = Duel.frozen ? 1 : Duel.acc / STEP;
-  updateArena(dt); for (const v of Duel.views) v.show(alpha, dt, run && !Duel.frozen ? real : dt); for (const v of Duel.thrown) v.show(alpha, dt);
-  sim.weapons.forEach((w, k) => Snd.flight(k, run && !Duel.frozen && (w.state === OUT || w.state === RETURNING), clamp(1 - Math.abs(w.x - sim.f[0].x) * M / 6), w.state === RETURNING));
+  $('stall').classList.toggle('on', waits && performance.now() - Net.movedAt > 700);
+  updateArena(dt); Duel.showViews(alpha, dt, run && !Duel.frozen ? real : dt); for (const v of Duel.thrown) v.show(alpha, dt);
+  sim.weapons.forEach((w, k) => Snd.flight(k, run && !Duel.frozen && (w.state === OUT || w.state === RETURNING || w.state === HURLED), clamp(1 - Math.abs(w.x - sim.f[Duel.me].x) * M / 6), w.state === RETURNING));
+  Snd.flight(SHIELD, run && !Duel.frozen && sim.disc.state !== HELD, clamp(1 - Math.abs(sim.disc.x - sim.f[Duel.me].x) * M / 6), sim.disc.state === RETURNING);
   updateFX(dt, run ? real : 0); updateCamera(run ? real : playing ? 0 : real); if (!Game.manual) Snd.tick();
 }
+
+/* ============================================================================
+   PLAY WITH A FRIEND - both browsers run the same fight and exchange only button presses
+   ========================================================================== */
+/*NET-BEGIN*/
+// Keeps two copies of the fight on the same tick. My press at tick t is used at tick t + delay by both, which hides the journey; if the friend's
+// presses for a tick aren't here yet, the fight waits. Every packet repeats what the other hasn't confirmed, so lost or shuffled ones don't matter.
+class Lockstep {
+  constructor(me, delay) { this.me = me; this.delay = delay; this.tick = 0; this.mine = Array(delay).fill(0); this.theirs = Array(delay).fill(0); this.acked = delay; this.lead = this.drift = 0; this.sums = new Map(); this.heard = new Map(); this.last = null; this.broken = false; }
+  get ready() { return this.theirs.length > this.tick; }
+  // my buttons now; returns both sides' buttons for this tick, left side first
+  next(bits) { this.mine.push(bits); const a = this.mine[this.tick], b = this.theirs[this.tick]; this.tick++; return this.me ? [b, a] : [a, b]; }
+  packet() { return { f: this.acked, b: this.mine.slice(this.acked, this.acked + 120), a: this.theirs.length, s: this.tick, h: this.lead, c: this.last }; }
+  take(p) {
+    const whole = (v, max = 1e7) => Number.isInteger(v) && v >= 0 && v <= max; if (!p || !whole(p.f) || !whole(p.a) || !whole(p.s) || !Array.isArray(p.b) || p.b.length > 120 || !p.b.every(v => whole(v, 4095))) return;
+    p.b.forEach((v, i) => { if (p.f + i === this.theirs.length && this.theirs.length < this.tick + 600) this.theirs.push(v); }); this.acked = Math.max(this.acked, Math.min(p.a, this.mine.length));
+    this.lead = this.tick - p.s; if (Number.isFinite(p.h)) this.drift += (Math.max(-30, Math.min(30, (this.lead - p.h) / 2)) - this.drift) * .1;
+    if (Array.isArray(p.c) && whole(p.c[0]) && whole(p.c[1], 2 ** 32)) { this.heard.set(p.c[0], p.c[1]); this.compare(p.c[0]); }
+  }
+  // the one who is ahead runs a little slower until both are level
+  get speed() { return 1 - Math.max(0, Math.min(.1, (this.drift - .5) * .03)); }
+  // both note what the fight looks like now and then; if they ever differ, the match can't go on
+  note(sum) { this.last = [this.tick, sum]; this.sums.set(this.tick, sum); this.compare(this.tick); }
+  compare(t) { if (this.sums.has(t) && this.heard.has(t)) { if (this.sums.get(t) !== this.heard.get(t)) this.broken = true; this.sums.delete(t); this.heard.delete(t); } for (const m of [this.sums, this.heard]) if (m.size > 60) m.delete(m.keys().next().value); }
+}
+const checksum = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 0; };
+/*NET-END*/
+const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', cleanCode = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CONFIG.net.code);      // no I, L, O, 0 or 1: easy to read out
+// two pages whose rules differ can't play each other
+const RULES = checksum([DuelSim, Lockstep, dummyInput, fighterSpec, MOVES_CSV, IRONVOW_CSV, JSON.stringify([WEAPONS, THOR, HRIMGAR, IRONVOW, STAGE, SWAP, CLOSE_PUSH, RUSHED, BARE, CLOSE, STORM_NEAR, CONFIG.match, CONFIG.startGap])].join('|'));
+const Net = {
+  peer: null, conn: null, host: false, step: '', code: '', lock: null, round: 0, won: false, again: [false, false], rtt: [], heardAt: 0, movedAt: 0, sentAt: 0, beat: 0, timers: [],
+  get live() { return !!this.lock; },
+  load() {
+    return this.lib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.integrity = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'; s.crossOrigin = 'anonymous'; s.onload = () => ok(window.Peer); s.onerror = () => { this.lib = null; s.remove(); no(new Error('offline')); }; document.head.append(s); });
+  },
+  // the room screen shows one step at a time
+  show(step, text = '') {
+    this.step = step; if (UI.open !== 'war') UI.show('war'); document.querySelectorAll('#war [data-step]').forEach(e => { e.hidden = !e.dataset.step.split(' ').includes(step); });
+    setText($('wtitle'), { create: 'Play with friend', wait: 'Your war room is ready', join: 'Join a war room', busy: 'One moment', toss: 'The toss', pick: 'You won the toss', other: 'Your friend won the toss', lost: 'The room is closed' }[step]); setText($('wtext'), text);
+    const b = document.querySelector(`#war [data-step~="${step}"] .btn.main, #war .btn.main[data-step~="${step}"], #war [data-step~="${step}"] input`); if (b) b.focus({ preventScroll: true });
+  },
+  leave() {
+    this.timers.forEach(clearTimeout); this.timers = []; clearInterval(this.beat); this.lock = null; Duel.online = false; const { peer, conn } = this; this.peer = this.conn = null; this.code = ''; if (conn && conn.open) try { conn.send({ k: 'bye' }); } catch (e) { /* already gone */ }
+    if (peer) setTimeout(() => peer.destroy(), 300);      // time for the goodbye to leave
+  },
+  // it is over for a reason the player should read
+  fail(text) { this.leave(); if (Game.state === 'play') UI.title(); this.show('lost', text); },
+  later(f, ms) { this.timers.push(setTimeout(f, ms)); },
+  async open(id) {
+    const Peer = await this.load(); return new Promise((ok, no) => { const p = this.peer = id ? new Peer(id) : new Peer(); p.on('open', () => ok(p)); p.on('error', e => { no(e); if (this.peer === p) this.trouble(e); }); p.on('disconnected', () => { if (this.peer === p && !p.destroyed && !this.conn) this.later(() => { if (this.peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1000); }); });
+  },
+  trouble(e) {
+    if (this.conn && this.conn.open) return; if (e.type === 'unavailable-id' && this.host) return;      // a room already has this code: create() tries another
+    if (e.type === 'peer-unavailable') { this.leave(); this.show('join', 'There is no war room with that code. Check it, or ask your friend for a new one.'); return; }
+    if (e.type === 'network' && this.step === 'wait') return;      // it reconnects by itself
+    this.fail(e.type === 'browser-incompatible' ? 'This browser can\'t connect two players directly. Try a current version of Chrome, Edge, Firefox or Safari.' : 'Could not reach the service that connects players. Check your internet connection and try again.');
+  },
+  async create() {
+    this.leave(); this.host = true; this.show('busy', 'Creating your war room…');
+    for (let tries = 0; tries < 4; tries++) {
+      const code = Array.from(crypto.getRandomValues(new Uint32Array(CONFIG.net.code)), n => LETTERS[n % LETTERS.length]).join('');
+      try { const p = await this.open(CONFIG.net.prefix + code); if (this.peer !== p) return; this.code = code; p.on('connection', c => this.guest(c)); setText($('wcode'), code); $('wlink').hidden = !/^http/.test(location.protocol); this.show('wait', 'Send this invite code to your friend. They choose “Join a war room” and enter it.'); return; } catch (e) { if (!e || e.type !== 'unavailable-id') { if (e && e.message === 'offline') this.trouble({ type: 'offline' }); return; } this.peer.destroy(); }
+    }
+    this.fail('Could not create a room. Please try again.');
+  },
+  async join(text) {
+    const code = cleanCode(text); $('wenter').value = code; if (code.length !== CONFIG.net.code) { this.show('join', `An invite code has ${CONFIG.net.code} letters and numbers.`); return; }
+    this.leave(); this.host = false; this.show('busy', 'Looking for the war room…');
+    try { const p = await this.open(); if (this.peer !== p) return; const c = p.connect(CONFIG.net.prefix + code, { serialization: 'json', reliable: false }); this.later(() => { if (this.peer === p && !(c.open)) this.fail('Found the room, but could not connect to your friend. A strict network, such as at work or school, can block it.'); }, 20000); c.on('open', () => { if (this.peer !== p) return; this.meet(c); this.send({ k: 'hello', rules: RULES }); }); this.listen(c); } catch (e) { if (e && e.message === 'offline') this.trouble({ type: 'offline' }); }
+  },
+  // somebody knocks at my room: only the first one gets in
+  guest(c) { this.listen(c); },
+  listen(c) {
+    c.on('data', m => { if (m && typeof m === 'object') this.hear(c, m); });
+    const gone = () => { if (this.conn === c) this.fail('Your friend has left, or the connection was lost.'); }; c.on('close', gone); c.on('error', gone);
+  },
+  meet(c) {
+    this.conn = c; this.heardAt = performance.now(); this.rtt = []; this.again = [false, false]; this.round = 0; clearInterval(this.beat);
+    this.beat = setInterval(() => { const now = performance.now(); if (now - this.heardAt > CONFIG.net.lost * 1000) return this.fail('The connection to your friend was lost.'); if (this.lock) this.pump(now); else this.send({ k: 'ping', t: now }); }, 200);
+  },
+  send(m) { if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) { /* the close event follows */ } },
+  hear(c, m) {
+    if (this.host && !this.conn && m.k === 'hello') { if (m.rules !== RULES) { c.send({ k: 'no', why: 'rules' }); setTimeout(() => c.close(), 500); this.show('wait', 'Your friend has a different version of the game. Both need the same one; then they can enter this code again.'); return; } this.meet(c); this.toss(); return; }
+    if (this.host && this.conn !== c && m.k === 'hello') { c.send({ k: 'no', why: 'full' }); setTimeout(() => c.close(), 500); }
+    if (this.conn !== c) return; this.heardAt = performance.now();
+    if (m.k === 'in') { if (this.lock && m.r === this.round) { this.lock.take(m.p); if (document.hidden) background(); } }
+    else if (m.k === 'ping') this.send({ k: 'pong', t: m.t });
+    else if (m.k === 'pong') { const d = this.heardAt - m.t; if (d >= 0 && d < 5000) { this.rtt.push(d); if (this.rtt.length > 15) this.rtt.shift(); } }
+    else if (m.k === 'no') this.fail(m.why === 'full' ? 'Two players are already in that war room.' : 'You and your friend have different versions of the game. Both need the same one.');
+    else if (m.k === 'bye') this.fail('Your friend has left the war room.');
+    else if (m.k === 'toss' && !this.host) this.flip(!m.host);
+    else if (m.k === 'pick' && this.host && this.step === 'other' && !this.won) this.choose(m.who, 1);
+    else if (m.k === 'start' && !this.host && !this.lock && ['thor', 'ironvow'].includes(m.who) && Number.isInteger(m.r) && Number.isInteger(m.delay) && m.delay > 0 && m.delay <= CONFIG.net.delay[1]) this.begin(m.r, m.who, m.delay);
+    else if (m.k === 'again') { this.again[1] = true; this.rematch(); }
+  },
+  // the host's coin decides
+  toss() { const host = crypto.getRandomValues(new Uint8Array(1))[0] < 128; this.send({ k: 'toss', host }); this.flip(host); },
+  flip(won) {
+    this.lock = null; Duel.online = false; this.again = [false, false]; if (Game.state === 'play') UI.title(); this.won = won; const c = $('coin'); c.className = ''; void c.offsetWidth; c.className = (settings.reduced ? 'still ' : 'spin ') + (won ? 'mine' : 'theirs'); Snd.hammerCall(); this.show('toss', 'Hammer: you choose. Shield: your friend chooses.');
+    this.later(() => { Snd.hammerCatch(); this.later(() => this.show(won ? 'pick' : 'other', won ? 'Choose your fighter. Your friend gets the other one.' : 'They are choosing between Thor and Ironvow. You get the other one.'), 900); }, settings.reduced ? 600 : 2300);
+  },
+  // `side`: who chose, 0 for the host
+  choose(who, side) {
+    if (!['thor', 'ironvow'].includes(who)) return; if (!this.host) { if (this.step === 'pick') { this.send({ k: 'pick', who }); this.show('busy', 'Starting the fight…'); } return; }
+    const left = side ? (who === 'thor' ? 'ironvow' : 'thor') : who, times = [...this.rtt].sort((a, b) => a - b), rtt = times.length ? times[Math.floor(times.length * .7)] : 80, delay = clamp(Math.ceil(rtt / 2 / (1000 / 60)) + 1, ...CONFIG.net.delay);
+    this.round++; this.send({ k: 'start', r: this.round, who: left, delay }); this.begin(this.round, left, delay);
+  },
+  // left: the host's fighter. The host is on the left on both screens, so both run exactly the same fight
+  begin(r, left, delay) { this.round = r; this.lock = new Lockstep(this.host ? 0 : 1, delay); this.movedAt = this.sentAt = performance.now(); this.again = [false, false]; UI.go(true, { me: this.host ? 0 : 1, who: [left, left === 'thor' ? 'ironvow' : 'thor'] }); },
+  rematch() { UI.waiting(); if (this.again[0] && this.again[1] && this.host) this.toss(); },
+  pump(now = performance.now()) { if (now - this.sentAt < 90) return; this.sentAt = now; this.send({ k: 'in', r: this.round, p: this.lock.packet() }); },
+  // both sides' buttons for the next tick, or null while my friend's haven't arrived
+  inputs() {
+    const L = this.lock, now = performance.now(); if (!L.ready) { this.pump(now); return null; } this.movedAt = now;
+    const both = L.next(UI.open ? 0 : Input.take()); this.sentAt = now; this.send({ k: 'in', r: this.round, p: L.packet() }); return both;
+  },
+  // after each tick
+  check() { const L = this.lock, m = Duel.match; if (L && L.tick % 30 === 0) L.note(checksum(JSON.stringify([sim.f, sim.weapons, sim.disc, sim.swapped, sim.barter, m.phase, m.clock, m.wins]))); if (L && L.broken) this.fail('The two games no longer agree, so the match was stopped. Create a new room to play again.'); },
+};
 
 /* ============================================================================
    SCREENS
@@ -1534,32 +2146,58 @@ const setText = (el, s) => { if (el.dataset.v !== s) { el.dataset.v = s; el.text
 const UI = {
   open: null, back: null,
   init() {
-    const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-    const help = `<table>${row('Move, jump, crouch', 'A D W S') + row('Light, heavy, kick', 'J K L') + row('Guard (hold)', 'I') + row('Dash', 'Space, or A A / D D') + row('Throw hammer, call it back', 'U') + row('Throw axe, call it back', 'O')}</table>`;
-    $('keyhelp').innerHTML = $('keyhelp2').innerHTML = help;
-    this.side = [0, 1].map(i => { const s = $('side' + i), q = c => s.querySelector(c); return { lag: q('.lag'), fill: q('.fill'), pts: q('.pts'), doing: q('.doing'), hits: q('.hits') }; });
-    const go = fight => { Snd.start(); Snd.playing = true; Game.state = 'play'; this.show(null); Duel.begin(fight); $('hud').classList.toggle('match', fight); Snd.apply(); };
-    $('bfight').onclick = $('bagain').onclick = () => go(true); $('btrain').onclick = () => go(false); $('bquit2').onclick = () => this.title();
+    this.side = [0, 1].map(i => { const s = $('side' + i), q = c => s.querySelector(c); return { lag: q('.lag'), fill: q('.fill'), pts: q('.pts'), name: q('.name'), arms: q('.arms').children, doing: q('.doing'), hits: q('.hits') }; });
+    const go = fight => this.go(fight), quit = () => { Net.leave(); this.title(); };
+    $('bfight').onclick = () => go(true); $('bagain').onclick = () => { if (!Duel.online) return go(true); Net.again[0] = true; Net.send({ k: 'again' }); Net.rematch(); }; $('btrain').onclick = () => go(false); $('bquit2').onclick = $('wleave').onclick = quit;
+    $('bfriend').onclick = () => Net.show('create', 'Create a room and send its invite code to a friend. A toss decides who chooses between Thor and Ironvow.'); $('bjoin').onclick = () => { $('wenter').value = ''; Net.show('join', 'Enter the invite code your friend sent you.'); };
+    $('wcreate').onclick = () => Net.create(); $('wform').onsubmit = e => { e.preventDefault(); Net.join($('wenter').value); }; document.querySelectorAll('[data-pick]').forEach(b => { b.onclick = () => { if (Net.step === 'pick') Net.choose(b.dataset.pick, 0); }; });
+    const copy = async (b, text) => { let ok = true; try { await navigator.clipboard.writeText(text); } catch (e) { ok = false; getSelection().selectAllChildren($('wcode')); } const was = b.dataset.was ||= b.textContent; b.textContent = ok ? 'Copied' : 'Couldn\'t copy. Select the code above'; setTimeout(() => { b.textContent = was; }, 1600); };
+    $('wcopy').onclick = e => copy(e.currentTarget, Net.code); $('wlink').onclick = e => copy(e.currentTarget, `${location.origin}${location.pathname}#room=${Net.code}`);
     $('lvl').value = settings.level = LEVELS[settings.level] ? settings.level : 'normal'; $('lvl').onchange = e => { settings.level = e.target.value; saveSettings(); };
-    $('bresume').onclick = () => this.show(null); $('breset').onclick = () => go(!!Duel.match); $('bquit').onclick = () => this.title(); $('bdone').onclick = () => this.show(this.back);
+    // choosing the fighter the other side already has swaps the two
+    pair(); for (const [k, other] of [['me', 'foe'], ['foe', 'me']]) { $(k).innerHTML = Object.keys(ROSTER).map(id => `<option value="${id}">${ROSTER[id].spec.name}</option>`).join(''); $(k).onchange = e => { const id = e.target.value; if (settings[other] === id) settings[other] = settings[k]; settings[k] = id; saveSettings(); Snd.start(); Snd.ui(); this.title(); $(k).focus({ preventScroll: true }); }; }
+    $('bresume').onclick = () => this.show(null); $('breset').onclick = () => { if (!Duel.online) go(!!Duel.match); }; $('bquit').onclick = quit; $('bdone').onclick = () => this.show(this.back);
     document.querySelectorAll('[data-settings]').forEach(b => { b.onclick = () => { this.back = this.open; this.show('setmenu'); }; });
     document.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { Snd.start(); Snd.ui(); }));
     for (const [id, key] of [['vmaster', 'master'], ['vsfx', 'sfx'], ['vmusic', 'music'], ['vrain', 'softRain']]) { $(id).value = settings[key]; $(id).oninput = e => { settings[key] = +e.target.value; saveSettings(); Snd.apply(); }; }
     $('qual').value = settings.quality; $('qual').onchange = e => { settings.quality = e.target.value; resScale = 1; saveSettings(); applyQuality(); }; $('calm').checked = settings.reduced; $('calm').onchange = e => { settings.reduced = e.target.checked; saveSettings(); };
   },
+  // net: a fight with a friend, see Net.begin
+  go(fight, net = null) { Snd.start(); Snd.playing = true; Game.state = 'play'; Duel.begin(fight, net); this.show(null); $('hud').classList.toggle('match', fight); setText($('ptitle'), net ? 'Menu (the fight goes on)' : 'Paused'); $('breset').hidden = !!net; setText($('bquit'), net ? 'Leave the match' : 'Quit to title'); if (net) this.help(net.who[net.me], net.who[1 - net.me]); else this.help(); Snd.apply(); },
+  // after a fight with a friend: who wants another one
+  waiting() { if (this.open !== 'result') return; const [me, foe] = Net.again; $('bagain').disabled = me; setText($('bagain'), me ? 'Waiting for your friend…' : foe ? 'Your friend wants a rematch: toss again' : 'Toss again'); },
+  // the controls of the fighter the player has chosen, on the title screen and in the pause menu
+  help(my = settings.me, his = settings.foe) {
+    const w = ROSTER[my], all = [['A D W S', 'Move left, right, jump, crouch'], ['I, Space', 'Guard (hold), dash (or tap A or D twice)']], duo = [my, his].sort().join() === 'ironvow,thor', cell = t => duo && /^Kick shield/.test(t) ? 'Kick shield, or catch Thor\'s hammer as it comes; U again throws it back' : t; if (duo) all.push(['M', my === 'thor' ? 'Exchange your hammer for his shield, and back' : 'Exchange your shield for his hammer, and back']);
+    $('keyhelp').innerHTML = $('keyhelp2').innerHTML = `<table><caption>Your controls: ${w.spec.name}</caption>${[...w.keys, ...all].map(([k, t]) => `<tr><td>${k}</td><td>${cell(t)}</td></tr>`).join('')}</table><p class="note">${w.ground ? 'J, K and L change when you crouch. He can\'t attack in the air.' : 'J, K and L change when you crouch or jump.'} ${w.note || ''}</p>`;
+  },
+  // what each fighter can throw or do, and whether it is ready. The keys are shown only for the player
+  chips(i) {
+    const s = sim.spec[i], p = sim.f[i], foe = nameOf(1 - i), his = i !== Duel.me, key = k => his ? '' : 'UO'[k] + '  ';
+    const d = sim.disc, mine = sim.bearer() === i, trade = his || sim.thor() < 0 || sim.vow() < 0 ? ['', ''] : [`M  ${sim.barter.ask[i] ? 'Exchanging next' : 'Exchange weapons'}`, sim.barter.wait || d.state !== HELD || sim.weapons[0].state !== HELD ? 'away' : ''];
+    const weapon = k => { const w = sim.weapons[k]; return [`${key(k)}${WEAPONS[k].name}: ${[p.throwBuffer[k] ? 'throwing next' : w.wait && !(WEAPONS[k].storm && sim.near(i)) ? 'getting ready' : 'in hand', 'flying', 'falling', his ? 'on the floor' : `press ${'UO'[k]} to call it back`, 'coming back', 'stuck in ' + foe, his ? `${foe} has it` : `${foe} has it. You can't call it back`, his ? 'thrown back' : 'thrown at you!'][w.state]}`, sim.taken(k) ? 'lost' : w.state !== HELD ? 'away' : '']; };
+    const shield = k => [`${key(k)}Shield: ${d.state === HELD ? (d.wait ? 'getting ready' : 'on his arm') : d.state === OUT ? 'flying' : 'coming back'}`, d.state === HELD ? '' : 'away'];
+    if (s.armed) return [mine ? shield(0) : weapon(0), weapon(1), trade];
+    if (s.toss && !mine) return [weapon(0), ['', ''], trade];
+    if (s.toss) return [his ? ['', ''] : sim.holding(i) ? [key(0) + 'Throw Mjolnir back', 'away'] : sim.coming(i) ? [key(0) + 'Catch Mjolnir', 'away'] : [key(0) + 'Kick shield', d.state === HELD && !d.wait ? '' : 'away'], shield(1), trade];
+    return [['', ''], ['', ''], ['', '']];
+  },
   show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); this.open = id; $('hud').classList.toggle('on', Game.state === 'play'); Input.clear(); if (document.activeElement) document.activeElement.blur(); const b = id && $(id).querySelector('.btn.main'); if (b) b.focus({ preventScroll: true }); },
   banner(text, quick) { const b = $('banner'); b.textContent = text; b.className = ''; void b.offsetWidth; b.className = quick ? 'go quick' : 'go'; },
-  result(m) { const won = m.wins[0] > m.wins[1]; $('rtitle').textContent = won ? 'Thor wins' : 'Hrimgar wins'; $('rtext').textContent = `Rounds: Thor ${m.wins[0]}, Hrimgar ${m.wins[1]}. ` + (won ? (settings.level === 'hard' ? 'That was the hardest setting.' : 'Try a harder computer from the title screen.') : 'Hold I to guard his swings, then strike while he recovers.'); this.show('result'); },
+  result(m) {
+    const i = Duel.me, won = m.wins[i] > m.wins[1 - i], [a, b] = [nameOf(i), nameOf(1 - i)], foe = Object.values(ROSTER).find(w => w.spec === sim.spec[1 - i]); $('rtitle').textContent = Duel.online ? (won ? 'You win' : 'Your friend wins') : `${won ? a : b} wins`;
+    $('rtext').textContent = `Rounds: ${a} ${m.wins[i]}, ${b} ${m.wins[1 - i]}. ` + (Duel.online ? 'For another match, both of you press “Toss again”.' : won ? (settings.level === 'hard' ? 'That was the hardest setting.' : 'Try a harder computer from the title screen.') : foe.tip); $('bagain').disabled = false; setText($('bagain'), 'Fight again'); setText($('bquit2'), Duel.online ? 'Leave the war room' : 'Quit to title'); this.show('result'); if (Duel.online) this.waiting();
+  },
   toggleMenu() { this.show(this.open ? (this.open === 'setmenu' ? this.back : null) : 'pausemenu'); },
-  title() { Game.state = 'title'; Snd.playing = false; $('banner').className = ''; Duel.begin(false); sim.stage = STAGE; Duel.reset(); this.show('titles'); Snd.apply(); },
+  title() { const [me, foe] = pair(); for (const k of ['me', 'foe']) $(k).value = settings[k]; $('lede').textContent = `One on one in a ruined mead hall; win two rounds. ${me.about}`; this.help(); Game.state = 'title'; Snd.playing = false; $('banner').className = ''; Duel.begin(false); sim.stage = STAGE; Duel.reset(); this.show('titles'); Snd.apply(); },
   sync(real) {
     this.boxes(); if (Game.state !== 'play') return;
     sim.f.forEach((p, i) => {
+      setText(this.side[i].name, nameOf(i) + (!Duel.online ? '' : i === Duel.me ? ' (you)' : ' (friend)')); this.chips(i).forEach(([t, c], k) => { const el = this.side[i].arms[k]; setText(el, t); if (el.className !== c) el.className = c; });
       const s = this.side[i], v = Duel.views[i], now = p.health / sim.spec[i].maxHealth, m = sim.move(i); if (now < v.shown || Duel.match) { v.shown = now; v.keep = 1.2; } else if ((v.keep -= real) <= 0) v.shown = now; const k = v.shown; if (k >= v.lag) v.lag = k; else if (p.state !== ST.Hitstun) v.lag = Math.max(k, v.lag - real * .8);
       setText(s.pts, `${p.health} / ${sim.spec[i].maxHealth}`); s.fill.style.transform = `scaleX(${k})`; s.lag.style.transform = `scaleX(${v.lag})`; setText(s.doing, m ? `${m.Name.replace(/([a-z])([A-Z])/, '$1 $2')}, frame ${p.frame} of ${m.total} (${m.Startup} / ${m.Active} / ${m.Recovery})` : STATE_NAMES[p.state]);
       s.hits.classList.toggle('on', p.combo > 1); if (p.combo > 1) setText(s.hits, p.combo + ' hits');
     });
-    sim.weapons.forEach((w, k) => { const el = $('arms').children[k], key = 'UO'[k]; setText(el, `${key}  ${WEAPONS[k].name}: ${[sim.f[0].throwBuffer[k] ? 'throwing next' : w.wait && !(WEAPONS[k].storm && sim.near(0)) ? 'getting ready' : 'in hand', 'flying', 'falling', `press ${key} to call it back`, 'coming back', 'stuck in Hrimgar'][w.state]}`); el.classList.toggle('away', w.state !== HELD); });
     const mt = Duel.match; if (mt) { setText($('clock'), String(Math.ceil(Math.max(0, mt.clock) / 60))); [0, 1].forEach(i => $('side' + i).querySelectorAll('.won b').forEach((b, k) => b.classList.toggle('on', k < mt.wins[i]))); return; }
     setText($('tinfo'), `Opponent: ${DUMMIES[Duel.dummy]}.  Last hit advantage: ${sim.advantage > 0 ? '+' : ''}${sim.advantage} frames${Duel.frozen ? '.  Frozen' : ''}${Duel.slow ? '.  Quarter speed' : ''}`);
   },
@@ -1568,6 +2206,7 @@ const UI = {
     const c = $('boxes'), on = Duel.boxes && Game.state === 'play'; c.style.display = on ? 'block' : 'none'; if (!on) return; const W = innerWidth, H = innerHeight, r = Math.min(2, devicePixelRatio); if (c.width !== Math.round(W * r) || c.height !== Math.round(H * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
     const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); camera.updateMatrixWorld();
     const rect = (b, col, fill, inset = 0) => { _a.set(b[0] * M, b[3] * M, 0).project(camera); _b.set(b[2] * M, b[1] * M, 0).project(camera); const x = (_a.x * .5 + .5) * W + inset, y = (.5 - _a.y * .5) * H + inset, w = (_b.x - _a.x) * .5 * W - inset * 2, h = (_a.y - _b.y) * .5 * H - inset * 2; g.fillStyle = fill; g.fillRect(x, y, w, h); g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x, y, w, h); };
+    const disc = sim.discBox(); if (disc && !sim.disc.hit) rect(disc, '#ff4b36', 'rgba(255,60,40,.35)');
     for (const i of [0, 1]) { for (const b of sim.hurtBoxes(i)) rect(b, '#5fe08a', 'rgba(60,220,120,.13)'); rect(sim.pushBox(i), '#ffd84a', 'transparent', 4); const h = sim.hitBox(i); if (h) rect(h, '#ff4b36', 'rgba(255,60,40,.35)'); const w = sim.weaponBox(i); if (w && !sim.weapons[i].hit) rect(w, '#ff4b36', 'rgba(255,60,40,.35)'); }
   },
 };
@@ -1584,14 +2223,19 @@ function frame(now) {
   // if the machine can't keep up, lower the render resolution a step at a time
   if (Game.state === 'play' && raw < .25) { frameAvg = lerp(frameAvg, raw * 1000, .05); slowFrames = frameAvg > 20.5 ? slowFrames + 1 : 0; if (slowFrames > 100 && resScale > .6) { resScale -= .12; slowFrames = -120; resize(); } }
 }
+// drawing stops while this tab is hidden, but in a fight with a friend each of their packets still moves the fight on
+function background() { const now = performance.now(), real = clamp((now - lastT) / 1000, 0, .1); if (Game.manual || Game.state !== 'play' || !Duel.online || real < STEP / 2) return; lastT = now; simulate(real); }
 async function boot() {
-  await new Promise(r => setTimeout(r, 30)); buildLighting(); buildFloor(); buildHall(); buildWeather(); initFX();
-  const frost = hrimgarParts(); Duel.views = [new FighterView(0, thorParts(), hammerGeo(), CONFIG.thor, THUNDER, COL.blue), new FighterView(1, frost, frost.club, CONFIG.hrimgar, FROST, COL.ice)];
+  await window.__phone; await new Promise(r => setTimeout(r, 30)); buildLighting(); buildFloor(); buildHall(); buildWeather(); initFX();
+  const frost = hrimgarParts(), plates = shieldGeo(); Duel.cast = { Thor: new FighterView(0, thorParts(), hammerGeo(), CONFIG.thor, THUNDER, COL.blue, plates), Hrimgar: new FighterView(1, frost, frost.club, CONFIG.hrimgar, FROST, COL.ice), [IRONVOW.name]: new FighterView(1, ironvowParts(), hammerGeo(PAL.seam), CONFIG.ironvow, VOW, COL.teal, plates) };
+  Duel.views = [Duel.cast.Thor, Duel.cast.Hrimgar]; Duel.disc = new DiscView(CONFIG.ironvow.scale);
   Duel.thrown = [new ThrownView(0, hammerGeo(), CONFIG.flying[0], COL.blue), new ThrownView(1, axeGeo(), CONFIG.flying[1], COL.amber)];
   UI.init(); applyQuality();
   // draw everything once so no shader has to compile in the middle of a fight
-  const vis = []; scene.traverse(o => { if (o.isMesh && !o.visible) { vis.push(o); o.visible = true; } }); composer.render(); vis.forEach(o => { o.visible = false; });
-  UI.title(); if (/[?&]debug\b/.test(location.search)) window.TD = { THREE, CONFIG, Game, Duel, sim, UI, Input, Feel, Snd, settings, camera, cam, scene, ST, IN, M, get resScale() { return resScale; }, step(n, dt = STEP) { for (let i = 0; i < n; i++) simulate(dt); }, draw() { UI.sync(.016); composer.render(); } };
+  const vis = []; scene.traverse(o => { if (!o.isLight && !o.visible) { vis.push(o); o.visible = true; } }); composer.render(); vis.forEach(o => { o.visible = false; });
+  UI.title(); if (/[?&]debug\b/.test(location.search)) window.TD = { Net, THREE, CONFIG, Game, Duel, sim, UI, Input, Feel, Snd, settings, camera, cam, scene, ST, IN, M, get resScale() { return resScale; }, step(n, dt = STEP) { for (let i = 0; i < n; i++) simulate(dt); }, draw() { UI.sync(.016); composer.render(); } };
+  const room = /[#&]room=([A-Za-z0-9]+)/.exec(location.hash); if (room) { history.replaceState(null, '', location.pathname + location.search); Net.show('join', 'Your friend invited you to a war room.'); $('wenter').value = cleanCode(room[1]); }
+  addEventListener('pagehide', () => Net.leave());
   window.__ready = true; requestAnimationFrame(t => { lastT = t; frame(t); });
 }
 boot();
