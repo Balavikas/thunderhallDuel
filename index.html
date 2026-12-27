@@ -24,6 +24,7 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--bone);fo
 .bar{position:relative;height:24px;margin-top:5px;background:rgba(11,17,27,.8);border:2px solid #7c8798;overflow:hidden}
 .bar i{position:absolute;inset:0;display:block}
 #side0 .bar i{transform-origin:100% 50%}#side1 .bar i{transform-origin:0 50%}
+.pts{position:absolute;top:0;line-height:20px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000,0 0 4px #000}#side0 .pts{left:8px}#side1 .pts{right:8px}
 .lag{background:#f3d9b0}
 #side0 .fill{background:linear-gradient(#df5a3f,#a52d20)}#side1 .fill{background:linear-gradient(#8fd6ff,#3f86c4)}
 .doing{font-size:17px;margin-top:6px;height:21px;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000,0 0 6px #000}
@@ -76,8 +77,8 @@ select{font:600 17px var(--face);color:var(--bone);background:#1a2433;border:2px
 <canvas id="boxes"></canvas>
 <div id="numbers" class="layer"></div>
 <div id="hud" class="layer">
-  <div class="side" id="side0"><div class="name">Thor</div><div class="won"><b></b><b></b></div><div class="bar"><i class="lag"></i><i class="fill"></i></div><div class="doing"></div><div id="arms"><span></span><span></span></div><div class="hits"></div></div>
-  <div class="side" id="side1"><div class="name">Hrimgar</div><div class="won"><b></b><b></b></div><div class="bar"><i class="lag"></i><i class="fill"></i></div><div class="doing"></div><div class="hits"></div></div>
+  <div class="side" id="side0"><div class="name">Thor</div><div class="won"><b></b><b></b></div><div class="bar"><i class="lag"></i><i class="fill"></i><span class="pts"></span></div><div class="doing"></div><div id="arms"><span></span><span></span></div><div class="hits"></div></div>
+  <div class="side" id="side1"><div class="name">Hrimgar</div><div class="won"><b></b><b></b></div><div class="bar"><i class="lag"></i><i class="fill"></i><span class="pts"></span></div><div class="doing"></div><div class="hits"></div></div>
   <div id="clock"></div><div id="banner"></div>
   <div id="train"><div id="tinfo"></div><div><span><b>1</b> boxes</span><span><b>2</b> opponent</span><span><b>3</b> freeze</span><span><b>4</b> one frame</span><span><b>5</b> slow</span><span><b>0</b> reset</span><span><b>Esc</b> menu and controls</span></div></div>
 </div>
@@ -102,7 +103,7 @@ select{font:600 17px var(--face);color:var(--bone);background:#1a2433;border:2px
   <label for="vmaster">Volume</label><input id="vmaster" type="range" min="0" max="1" step="0.01">
   <label for="vsfx">Hits and voices</label><input id="vsfx" type="range" min="0" max="1" step="0.01">
   <label for="vmusic">War drums</label><input id="vmusic" type="range" min="0" max="1" step="0.01">
-  <label for="vrain">Rain</label><input id="vrain" type="range" min="0" max="1" step="0.01">
+  <label for="vrain">Soft rain</label><input id="vrain" type="range" min="0" max="1" step="0.01">
   <label for="calm">Reduce flashing and shake</label><input id="calm" type="checkbox">
   </div><button class="btn main" id="bdone">Done</button></div></div>
 
@@ -142,6 +143,8 @@ const CONFIG = {
   // weapon size and where it is held; tip, base: its ends, for the swing trail
   thor: { scale: 0.93, size: 1, grip: 0, tip: 0.55, base: 0.12 }, hrimgar: { scale: 1.1, size: 0.78, grip: -0.4, tip: 0.44, base: 0 },
   axe: { size: 0.8, grip: -0.16, tip: 0.72, base: 0.3 },
+  flyZ: 0.85,                 // thrown weapons are drawn this far (metres) in front of the fighters, so bodies never hide them
+  stuckZ: 0.25,               // the same for a weapon stuck in the opponent: low enough that its head is inside him
   flying: [{ size: 0.93, mid: 0.33, lean: 2.7 }, { size: 0.76, mid: 0.52, lean: 2.2 }],   // thrown hammer and axe: size, point they spin around, angle at rest
 };
 
@@ -160,7 +163,7 @@ const $ = id => document.getElementById(id);
 function seeded(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 /* ---------- settings ---------- */
-const settings = { quality: 'medium', master: 0.8, sfx: 0.9, music: 0.6, rain: 0.3, level: 'normal', reduced: false };
+const settings = { quality: 'medium', master: 0.8, sfx: 0.9, music: 0.6, softRain: 0.5, level: 'normal', reduced: false };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('thunderduel') || '{}')); } catch (e) { /* storage blocked: defaults */ }
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && !localStorage_has()) settings.reduced = true;
 function localStorage_has() { try { return !!localStorage.getItem('thunderduel'); } catch (e) { return false; } }
@@ -204,9 +207,15 @@ const fighterSpec = (o = {}) => { const s = { name: 'Fighter', maxHealth: 1000, 
 // Thor's thrown weapons, only in the browser version so far. Chip: damage through a guard. A weapon called back speeds up by `pull` each frame until `back`. Lengths in rule units (100 = 1 cm), times in frames, speeds per frame.
 const WEAPONS = [
   { name: 'Mjolnir', bit: IN.Hammer, startup: 11, recovery: 13, speed: 3000, range: 80000, back: 3000, pull: 170, half: 1800, rest: 1500, out: { Damage: 45, Chip: 15, Hitstun: 22, Blockstun: 15, PushHit: 6000, PushBlock: 2500, Hitstop: 5 }, ret: { Damage: 30, Chip: 8, Hitstun: 20, Blockstun: 12, PushHit: 3000, PushBlock: 2000, Hitstop: 4 } },
-  { name: 'Skyrender', bit: IN.Axe, startup: 16, recovery: 17, speed: 2500, range: 80000, back: 2600, pull: 120, half: 2600, rest: 3200, out: { Damage: 70, Chip: 24, Hitstun: 26, Blockstun: 18, PushHit: 9000, PushBlock: 3500, Hitstop: 8 }, ret: { Damage: 45, Chip: 12, Hitstun: 23, Blockstun: 14, PushHit: 4000, PushBlock: 3000, Hitstop: 6 } },
+  { name: 'Skyrender', storm: true, bit: IN.Axe, startup: 16, recovery: 17, speed: 2500, range: 80000, back: 2600, pull: 120, half: 2600, rest: 3200, out: { Damage: 70, Chip: 24, Hitstun: 26, Blockstun: 18, PushHit: 9000, PushBlock: 3500, Hitstop: 8 }, ret: { Damage: 45, Chip: 12, Hitstun: 23, Blockstun: 14, PushHit: 4000, PushBlock: 3000, Hitstop: 6 } },
 ];
-const HELD = 0, OUT = 1, FALLING = 2, LYING = 3, RETURNING = 4, HAND = 12000;   // HAND: height a weapon leaves from and comes back to
+const HELD = 0, OUT = 1, FALLING = 2, LYING = 3, RETURNING = 4, STUCK = 5, HAND = 12000;   // HAND: height a weapon leaves from and comes back to
+const CLOSE = 15000, BOUNCE = 1000;   // a throw that hits within CLOSE sticks in the opponent; if it is guarded it bounces up at this speed instead
+const CLOSE_PUSH = [22000, 26000];   // how far a close throw drives him back unless he guards: hammer, axe. Much more and throwing over and over beats the computer (web_ai.mjs)
+const STORM_NEAR = 24000, STORM_QUICK = 11;   // with him this near (middle to middle), a storm weapon is thrown after this many frames, blows don't interrupt it, and it goes through a guard for half damage; it also needs no wait and cuts short whatever the thrower is doing, see breakIn
+const RUSHED = { share: 2, push: 11000, stun: 16 };   // such a throw made during the usual wait: damage divided by share, and a shorter push and stun, or throwing over and over beats the computer (web_ai.mjs)
+const STORM_MIN = 24000, STORM_PAST = 11000, STORM_LIFT = 1100;   // a storm weapon never drops: it flies at least this far and this far past him, then turns back; a guard deflects it up over his head at this speed
+const STICK_FRAMES = 26, STICK_AT = 2200;   // how long it stays in him before flying back, and how far from his middle
 const CATCH_WAIT = 40, NEXT_WAIT = 60;   // frames before a caught weapon can be thrown again, and between throwing one weapon and the other
 const PRESS_MEMORY = 80, LIE_FRAMES = 50;   // how long an early press is remembered; how long a weapon lies before it comes back by itself
 const BARE = { reach: 4000, share: 2 };   // with both weapons away, swings are this much shorter and do half damage
@@ -226,6 +235,7 @@ class DuelSim {
   airborne(p) { return p.y > 0 || p.state === ST.Air || p.state === ST.AirHit; }
   height(i) { return this.f[i].crouching ? this.spec[i].crouchHeight : this.spec[i].standHeight; }
   move(i) { const p = this.f[i]; return p.state === ST.Attack && p.move >= 0 ? this.moves[p.move] : null; }
+  near(i) { return Math.abs(this.f[1 - i].x - this.f[i].x) <= STORM_NEAR; }
   held(i, k) { return !!this.spec[i].armed && this.weapons[k].state === HELD; }
   box(i, m) { return this.f[i].bare ? [m.box[0], m.box[1], m.box[2] - BARE.reach, m.box[3]] : m.box; }
   active(m, frame) { return frame > m.Startup && frame <= m.Startup + m.Active; }
@@ -251,12 +261,20 @@ class DuelSim {
   }
   read(i, input) {
     const p = this.f[i]; if ((input & IN.Left) && (input & IN.Right)) input &= ~(IN.Left | IN.Right);
-    const hit = input & ~p.held; p.held = input; for (const b of BUTTONS) if (hit & IN[b]) p.buffer[b] = BUFFER_FRAMES; if (hit & IN.Up) p.jumpBuffer = BUFFER_FRAMES; if (this.spec[i].armed) WEAPONS.forEach((w, k) => { if ((hit & w.bit) && this.weapons[k].state !== RETURNING && !this.weapons[k].fresh) p.throwBuffer[k] = PRESS_MEMORY; });   // a press while it is already coming back means "come back", not "throw again"
+    const hit = input & ~p.held; p.held = input; for (const b of BUTTONS) if (hit & IN[b]) p.buffer[b] = BUFFER_FRAMES; if (hit & IN.Up) p.jumpBuffer = BUFFER_FRAMES; if (this.spec[i].armed) WEAPONS.forEach((w, k) => { if ((hit & w.bit) && (w.storm || (this.weapons[k].state !== RETURNING && !this.weapons[k].fresh))) p.throwBuffer[k] = PRESS_MEMORY; });   // a press while it is already coming back means "come back", not "throw again (the storm axe comes back by itself, so there it does mean throw again)"
     if (hit & IN.Dash) { p.dashBuffer = BUFFER_FRAMES; p.dashDir = input & IN.Left ? -1 : input & IN.Right ? 1 : p.facing; }
     if (hit & (IN.Left | IN.Right)) { const d = hit & IN.Left ? -1 : 1; if (d === p.tapDir && this.frame - p.tapFrame <= DOUBLE_TAP) { p.dashBuffer = BUFFER_FRAMES; p.dashDir = d; p.tapDir = 0; } else { p.tapDir = d; p.tapFrame = this.frame; } }
   }
   enter(i, state, duration) { const p = this.f[i]; p.state = state; p.frame = 1; p.duration = duration; if (state !== ST.Attack) p.move = -1; }
+  // a storm weapon can be thrown at once when he is near: from a swing, a dash, a jump or while reeling, but not before the other weapon has left the hand or when knocked down
+  breakIn(i) {
+    const p = this.f[i], o = this.f[1 - i], k = WEAPONS.findIndex(w => w.storm);
+    if (!(p.throwBuffer[k] > 0) || !this.held(i, k) || !this.near(i) || (p.state >= ST.AirHit && p.state <= ST.GetUp) || (p.state === ST.Throw && p.frame <= p.windup)) return false;
+    p.throwBuffer[k] = 0; p.throwing = k; p.windup = STORM_QUICK; p.crouching = false; p.push = 0; this.weapons[k].rushed = this.weapons[k].wait > 0; if (p.y === 0) p.vx = 0; if (o.x !== p.x) p.facing = sgn(o.x - p.x);
+    this.enter(i, ST.Throw, STORM_QUICK + WEAPONS[k].recovery); return true;
+  }
   update(i) {
+    if (this.breakIn(i)) return;
     const p = this.f[i], s = this.spec[i]; p.frame++; const done = p.duration > 0 && p.frame > p.duration;
     switch (p.state) {
       case ST.JumpSquat: if (done) { this.enter(i, ST.Air, 0); p.vy = s.jumpSpeed; p.airUsed = false; } return;
@@ -265,7 +283,7 @@ class DuelSim {
       case ST.Blockstun: p.crouching = (p.held & IN.Down) !== 0; if (!done) return; break;
       case ST.AirHit: return;
       case ST.Knockdown: if (done && !(this.stage.rounds && p.health === 0)) this.enter(i, ST.GetUp, this.stage.getUpFrames); return;
-      case ST.Throw: if (p.frame === WEAPONS[p.throwing].startup + 1) this.release(i, p.throwing); if (!done) return; break;
+      case ST.Throw: if (p.frame === p.windup + 1) this.release(i, p.throwing); if (!done) return; if (p.y > 0) { this.enter(i, ST.Air, 0); return; } break;
       case ST.Dash: case ST.BackDash: case ST.Land: case ST.Hitstun: case ST.GetUp: if (!done) return; break;
     }
     this.act(i);                                                 // free to move, on this very frame
@@ -273,7 +291,7 @@ class DuelSim {
   act(i) {
     const p = this.f[i], s = this.spec[i], dir = p.held & IN.Right ? 1 : p.held & IN.Left ? -1 : 0, down = (p.held & IN.Down) !== 0; p.vx = 0; p.crouching = down;
     if (this.tryAttack(i, down ? 'Crouch' : 'Stand')) return;
-    for (const k of p.throwing === 0 ? [1, 0] : [0, 1]) if (p.throwBuffer[k] > 0 && this.held(i, k) && !this.weapons[k].wait) { p.throwBuffer[k] = 0; p.throwing = k; p.crouching = false; this.enter(i, ST.Throw, WEAPONS[k].startup + WEAPONS[k].recovery); return; }
+    for (const k of p.throwing === 0 ? [1, 0] : [0, 1]) if (p.throwBuffer[k] > 0 && this.held(i, k) && !this.weapons[k].wait) { p.throwBuffer[k] = 0; p.throwing = k; p.crouching = false; p.windup = WEAPONS[k].storm && this.near(i) ? STORM_QUICK : WEAPONS[k].startup; this.enter(i, ST.Throw, p.windup + WEAPONS[k].recovery); return; }
     if (p.dashBuffer > 0) { const fwd = p.dashDir === p.facing; p.dashBuffer = 0; p.crouching = false; this.enter(i, fwd ? ST.Dash : ST.BackDash, fwd ? s.dashFrames : s.backDashFrames); p.vx = p.dashDir * (fwd ? idiv(s.dashDistance, s.dashFrames) : idiv(s.backDashDistance, s.backDashFrames)); return; }
     if (p.jumpBuffer > 0 || (p.held & IN.Up)) { p.jumpBuffer = 0; p.crouching = false; this.enter(i, ST.JumpSquat, s.jumpSquat); p.vx = dir * s.jumpTravel; return; }
     let next = ST.Idle; if (p.held & IN.Guard) next = ST.Guard; else if (down) next = ST.Crouch; else if (dir) { next = ST.Walk; p.vx = dir * (dir === p.facing ? s.walkForward : s.walkBack); }
@@ -287,9 +305,9 @@ class DuelSim {
   clamp(i) { const l = this.stage.halfWidth - this.spec[i].halfWidth; this.f[i].x = bound(this.f[i].x, -l, l); }
   integrate(i) {
     const p = this.f[i], s = this.spec[i], m = this.move(i);
-    if (p.state === ST.Air || p.state === ST.AirHit || (p.state === ST.Attack && p.y > 0)) {
+    if (p.state === ST.Air || p.state === ST.AirHit || ((p.state === ST.Attack || p.state === ST.Throw) && p.y > 0)) {
       if (p.state !== ST.AirHit) p.x += p.vx; p.y += p.vy; p.vy -= s.gravity;
-      if (p.y <= 0) { p.y = p.vx = p.vy = 0; if (p.state === ST.AirHit) this.enter(i, ST.Knockdown, this.stage.knockdownFrames); else this.enter(i, ST.Land, s.landFrames); }
+      if (p.y <= 0) { p.y = p.vx = p.vy = 0; if (p.state === ST.AirHit) this.enter(i, ST.Knockdown, this.stage.knockdownFrames); else if (p.state !== ST.Throw) this.enter(i, ST.Land, s.landFrames); }
     } else if (p.state === ST.Walk || p.state === ST.Dash || p.state === ST.BackDash) p.x += p.vx;
     else if (m && p.frame <= m.Startup) p.x += idiv(p.facing * m.Advance, m.Startup);
     this.clamp(i);
@@ -318,32 +336,40 @@ class DuelSim {
   recall() {                                                     // works in any state except while being hit or knocked down
     this.f.forEach((p, i) => { if (!this.spec[i].armed || (p.state >= ST.Hitstun && p.state <= ST.GetUp)) return; this.weapons.forEach((w, k) => { if (p.throwBuffer[k] > 0 && w.state !== HELD && w.state !== RETURNING) { p.throwBuffer[k] = 0; this.call(w); } }); });
   }
-  call(w) { w.state = RETURNING; w.hit = false; w.gone = 0; }
-  release(i, k) { const p = this.f[i], w = this.weapons[k]; Object.assign(w, { state: OUT, dir: p.facing, x: p.x + p.facing * 5000, y: p.y + HAND, vx: p.facing * WEAPONS[k].speed, vy: 0, gone: 0, hit: false }); w.px = w.x; w.py = w.y; const other = this.weapons[1 - k]; other.wait = Math.max(other.wait, NEXT_WAIT); }
-  drop(w, vx) { w.state = FALLING; w.vx = vx; w.vy = 500; }
+  call(w) { w.hit = w.state === STUCK || !!w.landed; w.state = RETURNING; w.gone = 0; }   // no second damage when pulled out of him, or when a storm weapon already hit on its way out
+  release(i, k) { const p = this.f[i], w = this.weapons[k]; Object.assign(w, { state: OUT, dir: p.facing, x: p.x + p.facing * 5000, y: WEAPONS[k].storm && this.near(i) ? Math.min(p.y + HAND, this.f[1 - i].y + this.height(1 - i) - 4000) : p.y + HAND, vx: p.facing * WEAPONS[k].speed, vy: 0, gone: 0, hit: false, landed: false }); w.px = w.x; w.py = w.y; const other = this.weapons[1 - k]; other.wait = Math.max(other.wait, NEXT_WAIT); }
+  drop(w, vx, vy = 500) { w.state = FALLING; w.vx = vx; w.vy = vy; }
   moveWeapons() {
     const i = this.spec.findIndex(s => s.armed); if (i < 0) return; const p = this.f[i], wall = this.stage.halfWidth;
     this.weapons.forEach((w, k) => {
       const W = WEAPONS[k]; w.px = w.x; w.py = w.y; if (w.wait > 0) w.wait--; if (w.fresh > 0) w.fresh--;
-      if (w.state === OUT) { w.x += w.vx; w.gone += W.speed; if (w.gone >= W.range || Math.abs(w.x) >= wall) this.drop(w, Math.abs(w.x) >= wall ? -w.dir * 300 : w.dir * 500); }
+      if (w.state === OUT && W.storm) { w.x += w.vx; w.y += w.vy; w.vy = Math.max(0, w.vy - 60); w.gone += W.speed; if (w.gone >= W.range || Math.abs(w.x) >= wall || (w.gone >= STORM_MIN && w.dir * (w.x - this.f[1 - i].x) >= STORM_PAST)) this.call(w); }
+      else if (w.state === OUT) { w.x += w.vx; w.gone += W.speed; if (w.gone >= W.range || Math.abs(w.x) >= wall) this.drop(w, Math.abs(w.x) >= wall ? -w.dir * 300 : w.dir * 500); }
       else if (w.state === FALLING) { w.x += w.vx; w.y += w.vy; w.vy -= 80; if (w.y <= W.rest) { w.y = W.rest; w.vx = w.vy = 0; w.state = LYING; w.gone = 0; } }
+      else if (w.state === STUCK) { const D = this.f[1 - i]; w.x = D.x - w.dir * STICK_AT; w.y = D.y + (D.crouching ? 8000 : HAND); if (++w.gone > STICK_FRAMES) this.call(w); }
       else if (w.state === LYING) { if (++w.gone > LIE_FRAMES) this.call(w); }
       else if (w.state === RETURNING) {
         const dx = p.x - w.x, dy = p.y + HAND - w.y, d = Math.floor(Math.sqrt(dx * dx + dy * dy)); if (dx) w.dir = sgn(dx); const v = Math.min(W.back, 600 + ++w.gone * W.pull);
-        if (d <= Math.max(v, 1500)) { w.state = HELD; w.wait = CATCH_WAIT; w.fresh = 12; return; } w.x += idiv(dx * v, d); w.y += idiv(dy * v, d);
+        if (d <= Math.max(v, 1500)) { w.state = HELD; w.wait = CATCH_WAIT; w.rushed = false; w.fresh = 12; return; } w.x += idiv(dx * v, d); w.y += idiv(dy * v, d);
       }
       w.x = bound(w.x, -wall, wall); const box = this.weaponBox(k); if (!box || w.hit || !this.hurtBoxes(1 - i).some(r => overlaps(box, r))) return;
-      w.hit = true; this.applyHit(i, w.state === OUT ? W.out : W.ret, w, k); if (w.state === OUT) this.drop(w, -w.dir * 350);
+      w.hit = true; this.applyHit(i, w.state === OUT ? W.out : W.ret, w, k); if (w.state !== OUT) return; const guarded = this.events[this.events.length - 1].guarded;
+      if (W.storm) { w.landed = true; if (guarded) w.vy = STORM_LIFT; if (guarded || w.gone > CLOSE) return; }      // cuts through, or glances over him, and flies on
+      if (w.gone > CLOSE) { this.drop(w, -w.dir * 350); return; }
+      if (guarded) this.drop(w, -w.dir * 200, BOUNCE); else { const D = this.f[1 - i]; D.push = w.dir * (w.rushed ? RUSHED.push : CLOSE_PUSH[k]); if (w.rushed && D.state === ST.Hitstun) D.duration = RUSHED.stun; w.state = STUCK; w.vx = w.vy = w.gone = 0; }
     });
   }
   applyHit(a, m, w = null, k = -1) {
     const A = this.f[a], d = 1 - a, D = this.f[d], can = (this.neutral(D) || D.state === ST.Blockstun) && (D.held & IN.Guard);
     let guarded = !!can && !(m.Level === 'Low' && !D.crouching) && !(m.Level === 'Overhead' && D.crouching), inCombo = D.state === ST.Hitstun, air = this.airborne(D), full = this.stage.power ? idiv(m.Damage * this.stage.power[a], 100) : m.Damage, damage = !w && A.bare ? idiv(full, BARE.share) : full, away = w ? w.dir : D.x !== A.x ? sgn(D.x - A.x) : A.facing;
+    if (guarded && w && WEAPONS[k].storm && w.state === OUT && w.gone <= CLOSE) { guarded = false; damage = idiv(damage, 2); }
+    if (w && w.rushed && w.state === OUT) damage = idiv(damage, RUSHED.share);
     const chip = w && guarded ? (this.stage.power ? idiv(m.Chip * this.stage.power[a], 100) : m.Chip) : 0; if (chip) { D.health = Math.max(0, D.health - chip); if (this.stage.rounds && D.health === 0) guarded = false; }     // a thrown weapon always costs something
-    if (!w) A.connected = true; D.vx = 0; D.push = away * (guarded ? m.PushBlock : m.PushHit);
+    const steady = D.state === ST.Throw && WEAPONS[D.throwing].storm && D.frame <= D.windup && this.near(d) && !(this.stage.rounds && D.health <= damage);     // hurt, but the throw goes on
+    if (!w) A.connected = true; if (!steady) { D.vx = 0; D.push = away * (guarded ? m.PushBlock : m.PushHit); }
     if (guarded) this.enter(d, ST.Blockstun, m.Blockstun);
-    else { D.health = Math.max(0, D.health - damage); A.combo = inCombo ? A.combo + 1 : 1; if (air || (this.stage.rounds && D.health === 0)) { this.enter(d, ST.AirHit, 0); D.vy = this.stage.airHitPop; D.crouching = false; } else this.enter(d, ST.Hitstun, m.Hitstun); }
-    D.frame = 0; this.advantage = (guarded ? m.Blockstun : m.Hitstun) - (w ? (A.state === ST.Throw || A.state === ST.Attack ? A.duration - A.frame : 0) : m.total - A.frame); this.hitstop = Math.max(this.hitstop, m.Hitstop);
+    else { D.health = Math.max(0, D.health - damage); A.combo = inCombo ? A.combo + 1 : 1; if (steady) { /* keeps throwing */ } else if (air || (this.stage.rounds && D.health === 0)) { this.enter(d, ST.AirHit, 0); D.vy = this.stage.airHitPop; D.crouching = false; } else this.enter(d, ST.Hitstun, m.Hitstun); }
+    if (!steady) D.frame = 0; this.advantage = (guarded ? m.Blockstun : m.Hitstun) - (w ? (A.state === ST.Throw || A.state === ST.Attack ? A.duration - A.frame : 0) : m.total - A.frame); this.hitstop = Math.max(this.hitstop, m.Hitstop);
     this.events.push({ guarded, attacker: a, move: m, damage: guarded ? chip : damage, weapon: k, away, x: D.x - away * this.spec[d].halfWidth, y: w ? w.y : A.y + idiv(m.box[1] + m.box[3], 2) });
   }
 }
@@ -1088,8 +1114,8 @@ const Decals = {
 const Numbers = {
   list: [], i: 0,
   init() { for (let i = 0; i < 26; i++) { const el = document.createElement('span'); $('numbers').appendChild(el); this.list.push({ el, t: 9, p: V(), vx: 0, s: 1 }); } },
-  show(p, text, color, s = 1) { const n = this.list[this.i = (this.i + 1) % this.list.length]; n.el.textContent = text; n.el.style.color = color; n.t = 0; n.p.copy(p); n.p.x += rand(-.25, .25); n.vx = rand(-.7, .7); n.s = s; },
-  update(dt) { for (const n of this.list) { if (n.t > .95) { if (n.t < 9) { n.el.style.opacity = 0; n.t = 9; } continue; } n.t += dt; const k = n.t / .95; _a.copy(n.p); _a.x += n.vx * n.t; _a.y += 1.5 * (1 - (1 - k) ** 2); _a.project(camera); const s = n.s * (k < .12 ? lerp(1.9, 1, k / .12) : 1); n.el.style.opacity = k > .6 ? 1 - (k - .6) / .4 : 1; n.el.style.transform = `translate(${((_a.x * .5 + .5) * innerWidth).toFixed(1)}px,${((-_a.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(2)})`; } },
+  show(p, text, color, s = 1, away = 0) { const n = this.list[this.i = (this.i + 1) % this.list.length]; n.el.textContent = text; n.el.style.color = color; n.t = 0; n.p.copy(p); n.p.x += away ? 0 : rand(-.25, .25); n.vx = away ? away * rand(.15, .6) : rand(-.7, .7); n.s = s; },
+  update(dt) { camera.updateMatrixWorld(); for (const n of this.list) { if (n.t > .95) { if (n.t < 9) { n.el.style.opacity = 0; n.t = 9; } continue; } n.t += dt; const k = n.t / .95; _a.copy(n.p); _a.x += n.vx * n.t; _a.y += 1.5 * (1 - (1 - k) ** 2); _a.project(camera); const s = n.s * (k < .12 ? lerp(1.9, 1, k / .12) : 1); n.el.style.opacity = k > .6 ? 1 - (k - .6) / .4 : 1; n.el.style.transform = `translate(${((_a.x * .5 + .5) * innerWidth).toFixed(1)}px,${((-_a.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(2)})`; } },
   clear() { for (const n of this.list) { n.t = 9; n.el.style.opacity = 0; } },
 };
 
@@ -1128,7 +1154,7 @@ const Snd = {
     const c = this.ctx = new AC(), g = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; };
     // limiter on the master bus
     this.limiter = c.createDynamicsCompressor(); Object.entries({ threshold: -8, knee: 2, ratio: 20, attack: .002, release: .12 }).forEach(([k, v]) => this.limiter[k].value = v); this.limiter.connect(c.destination);
-    this.master = g(0, this.limiter); this.sfx = g(1, this.master); this.music = g(1, this.master); this.rainVol = g(0, this.sfx); this.rainBus = g(1, this.rainVol);
+    this.master = g(0, this.limiter); this.sfx = g(1, this.master); this.music = g(1, this.master);
     const mk = (sec, fn) => { const b = c.createBuffer(1, c.sampleRate * sec, c.sampleRate), d = b.getChannelData(0); fn(d); return b; };
     this.white = mk(2.5, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
     this.brown = mk(4, d => { let l = 0; for (let i = 0; i < d.length; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; } });
@@ -1139,14 +1165,14 @@ const Snd = {
     const curve = new Float32Array(257); for (let i = 0; i < 257; i++) curve[i] = Math.tanh((i / 128 - 1) * 3); this.curve = curve;
     this.rain(); this.apply();
   },
-  apply() { if (!this.ctx) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(this.muted ? 0 : settings.master, t, .03); this.sfx.gain.setTargetAtTime(settings.sfx, t, .03); this.music.gain.setTargetAtTime(settings.music * .85, t, .03); this.rainVol.gain.setTargetAtTime(this.rainLevel(), t, .4); },
-  // rain is only heard in the mead hall, and drops to a hush during a fight
-  rainLevel() { return arenaName !== 'hall' ? 0 : settings.rain * (['title', 'demo', 'boot'].includes(Game.state) ? .55 : .3); },
+  apply() { if (!this.ctx) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(this.muted ? 0 : settings.master, t, .03); this.sfx.gain.setTargetAtTime(settings.sfx, t, .03); this.music.gain.setTargetAtTime(settings.music * .85, t, .03); this.rainVol.gain.setTargetAtTime(settings.softRain * (Game.state === 'play' ? .6 : 1), t, .6); },
+  // soft rain, as if heard from indoors: muffled noise with no hiss or crackle, slowly swelling. The loop's end fades into its start, so there is no seam
   rain() {
-    const c = this.ctx; for (const [buf, type, f, v] of [[this.white, 'bandpass', 5200, .05], [this.white, 'lowpass', 900, .035], [this.brown, 'lowpass', 260, .2]]) { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = .4; const g = c.createGain(); g.gain.value = v; s.connect(fl).connect(g).connect(this.rainBus); s.start(0, Math.random()); }
-    const s = c.createBufferSource(); s.buffer = this.crackle; s.loop = true; const g = c.createGain(); g.gain.value = .05; const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1800; s.connect(f).connect(g).connect(this.rainBus); s.start();
+    const c = this.ctx, n = c.sampleRate * 9, fade = c.sampleRate, b = c.createBuffer(2, n, c.sampleRate), node = (type, f) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = .5; return x; };
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch), a = new Float32Array(n + fade); let p = 0, q = 0; for (let i = 0; i < a.length; i++) { const w = Math.random() * 2 - 1; p = .985 * p + w * .1; q = .86 * q + w * .14; a[i] = p * .6 + q * 1.1; } for (let i = 0; i < n; i++) { const k = i / fade; d[i] = k < 1 ? a[i] * Math.sqrt(k) + a[n + i] * Math.sqrt(1 - k) : a[i]; } }
+    const src = c.createBufferSource(), swell = c.createGain(), lfo = c.createOscillator(), depth = c.createGain(); src.buffer = b; src.loop = true; swell.gain.value = .04; lfo.frequency.value = .06; depth.gain.value = .01;
+    this.rainVol = c.createGain(); this.rainVol.gain.value = 0; src.connect(node('highpass', 180)).connect(node('lowpass', 1500)).connect(node('lowpass', 2600)).connect(swell).connect(this.rainVol).connect(this.master); lfo.connect(depth).connect(swell.gain); src.start(); lfo.start();
   },
-  duckRain(to, hold, back = .8) { if (!this.ctx) return; const g = this.rainBus.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .05); g.setTargetAtTime(1, t + hold, back / 3); },
   vary() { return 1 + (Math.random() * 2 - 1) * CONFIG.pitchVariance; },
   ok(k, gap) { if (!this.ctx || this.ctx.state !== 'running') return false; const t = this.ctx.currentTime; if (this.last[k] && t - this.last[k] < gap) return false; this.last[k] = t; return true; },
   /* building blocks */
@@ -1167,6 +1193,7 @@ const Snd = {
   /* Skyrender: heavy chop, a low singing bowl, rolling thunder */
   axeThrow() { if (!this.ok('at', .1)) return; const p = this.vary(); this.noise('bandpass', 180 * p, 1100 * p, 1, .65, .14, .3, { wet: false }); this.noise('bandpass', 700 * p, 2600 * p, 1.6, .28, .2, .2, { at: .05, wet: false }); this.osc('triangle', 62 * p, 118, .4, .12, .35); this.bowl(294 * p, .16, .02, 1.1, .1); },
   axeCall() { if (!this.ok('ac', .1)) return; const p = this.vary(); this.bowl(220 * p, .3, .42, .1); this.bowl(330 * p, .16, .42, .1); this.noise('bandpass', 240 * p, 1700 * p, 1.1, .3, .4, .08, { wet: false }); },   // a bowl played backwards, swelling into the catch
+  axeStorm() { if (!this.ok('as', .2)) return; const p = this.vary(); this.crackLt(.35, p); this.thunder(.6, 1.6, p); },
   axeCatch() { if (!this.ok('ak', .1)) return; const p = this.vary(); this.osc('sine', 130 * p, 36, 1, .001, .34, { drive: true }); this.noise('lowpass', 1300, 170, .9, .55, .001, .12); this.clang(311 * p, .16, .8); this.bowl(220 * p, .22, .003, 1.5); this.thunder(.3, 1, p); },
   landed(k) { if (!this.ok('ld' + k, .1)) return; const p = this.vary(); this.osc('sine', (k ? 85 : 110) * p, 34, .6, .002, .2); this.noise('lowpass', 700, 120, .8, .4, .001, .14); this.clang((k ? 277 : 587) * p, .08, .5); },
   weaponBlocked(k) { this.shield(); const p = this.vary(); if (k) this.bowl(247 * p, .14, .003, .7); else this.clang(698 * p, .14, .6); },
@@ -1186,7 +1213,7 @@ const Snd = {
   groan(die) { if (!this.ok('go', .13)) return; const p = this.vary() * rand(.8, 1.15); this.voice((die ? 125 : 95) * p, (die ? 45 : 80) * p, die ? .4 : .2, die ? .6 : .35, [[430 * p, 6, 1.5], [860 * p, 7, .8]], 0, .5); },
   roar() { if (!this.ok('ro', .5)) return; const p = this.vary(); this.voice(82 * p, 38 * p, 1.15, 2, [[300, 3, 1.7], [620, 4, 1.3], [1250, 5, .6]], 0, .55); this.voice(55 * p, 30 * p, .9, 2.1, [[210, 2, 1.6], [480, 4, 1]], .03, .8); this.noise('bandpass', 700, 260, .8, .4, .3, 1.6); this.osc('sine', 60, 30, .5, .1, 1.7); },
   bossGrunt() { if (!this.ok('bg', .35)) return; const p = this.vary(); this.voice(88 * p, 50 * p, .6, .45, [[300, 4, 1.6], [640, 5, 1]], 0, .4); },
-  step(heavy) { if (!this.ok('st' + heavy, .1)) return; const p = this.vary(); if (heavy) { this.osc('sine', 75 * p, 32, .55, .002, .2); this.noise('lowpass', 420, 90, .7, .35, .002, .16); } else { this.noise('bandpass', 420 * p, 200, .9, .13, .002, .06, { wet: false }); this.noise('highpass', 3600 * p, 2400, .6, .03, .004, .07, { wet: false }); } },
+  step(heavy) { if (!this.ok('st' + heavy, .1)) return; const p = this.vary(); if (heavy) { this.osc('sine', 75 * p, 32, .55, .002, .2); this.noise('lowpass', 420, 90, .7, .35, .002, .16); } else { this.noise('bandpass', 420 * p, 200, .9, .13, .002, .06, { wet: false }); } },
   roll() { if (!this.ok('rl', .1)) return; this.whoosh(0, .8); this.noise('lowpass', 500, 180, .7, .3, .05, .25, { wet: false }); },
   swap() { if (!this.ok('sw', .1)) return; const p = this.vary(); this.clang(880 * p, .05, .22); this.noise('bandpass', 1500 * p, 2600, 2, .16, .05, .1); },
   /* a weapon in the air: spinning whirr for the hammer, train-like rumble under a singing tone for the axe. `near` is 0 far away, 1 at Thor's hand. */
@@ -1309,7 +1336,7 @@ function moveKeys(P, m, from, left) {
 /* ============================================================================
    FIGHTERS ON SCREEN - reads the rules' state, never changes it
    ========================================================================== */
-function throwKeys(P, k, from) { const W = WEAPONS[k], q = n => k ? mirrorPose(P[n]) : P[n], hit = W.startup + 1; return [[0, from], [W.startup * .6, q('th1'), 'out'], [hit, q('th2'), 'in'], [hit + W.recovery * .4, q('th2')], [W.startup + W.recovery + 1, P.idle]]; }
+function throwKeys(P, k, from, windup) { const W = WEAPONS[k], q = n => k ? mirrorPose(P[n]) : P[n], hit = windup + 1; return [[0, from], [windup * .6, q('th1'), 'out'], [hit, q('th2'), 'in'], [hit + W.recovery * .4, q('th2')], [windup + W.recovery + 1, P.idle]]; }
 const M = 1 / (UNITS * 100);           // rule units to metres
 class FighterView {
   constructor(i, parts, weapon, cfg, poses, col) {
@@ -1328,7 +1355,7 @@ class FighterView {
       R.apply(sampleKeys(moveKeys(P, m, this.from, left), ft, R.cur));
     } else if (p.state === ST.Throw) {
       if (this.state !== ST.Throw || p.frame < this.frame) this.from.set(R.cur);
-      R.apply(sampleKeys(throwKeys(P, p.throwing, this.from), ft, R.cur));
+      R.apply(sampleKeys(throwKeys(P, p.throwing, this.from, p.windup), ft, R.cur));
     } else {
       switch (p.state) {
         case ST.Idle: T.set(Duel.winner === this.i ? P.win : P.idle); if (Duel.winner === this.i) rate = 7; T[1] += Math.sin(t * 2.1 + this.i * 2) * .012; T[PI.ch] += Math.sin(t * 2.1 - .5 + this.i * 2) * .025; break;
@@ -1365,12 +1392,21 @@ class FighterView {
 
 /* ---- weapons in the air and on the ground ---- */
 class ThrownView {
-  constructor(k, geo, cfg, col) { this.k = k; this.cfg = cfg; this.g = new THREE.Group(); this.turn = new THREE.Group(); const m = new THREE.Mesh(geo, paintMaterial({ rim: .35 })); m.scale.setScalar(cfg.size); m.position.y = -cfg.mid; m.castShadow = true; m.customDepthMaterial = m.material.userData.depth; this.turn.add(m); this.g.add(this.turn); scene.add(this.g); this.trail = new Trail(col, 16, 3); this.a = V(); this.b = V(); this.spin = 0; }
+  constructor(k, geo, cfg, col) { this.k = k; this.cfg = cfg; this.g = new THREE.Group(); this.turn = new THREE.Group(); const m = new THREE.Mesh(geo, paintMaterial({ rim: .35 })); m.scale.setScalar(cfg.size); m.position.y = -cfg.mid; m.castShadow = true; m.customDepthMaterial = m.material.userData.depth; this.turn.add(m); this.g.add(this.turn); scene.add(this.g); this.trail = new Trail(col, 16, 3); this.a = V(); this.b = V(); this.spin = 0; this.z = CONFIG.flyZ; this.arc = 0; }
+  // lightning crackles around the storm axe, and falls from the sky on its way back
+  storm(w, dt) {
+    if ((this.arc -= dt) > 0) return; this.arc = settings.reduced ? .3 : .05; const p = this.g.position, a = rand(TAU), l = rand(.5, 1);
+    Bolts.strike(p, V(p.x + Math.cos(a) * l, p.y + Math.sin(a) * l, p.z), .05, .13, 1.6); fxEmbers(p, 3, COL.blue, .3, 1.4); fxSparks(p, V(-w.dir, 0, .2), 3, COL.amber, 4);
+    if (w.state === RETURNING && Math.random() < .5) Bolts.strike(V(p.x + rand(-.6, .6), p.y + 3.2, p.z), p, .08, .16, 1.3);
+  }
   show(alpha, dt) {
-    const w = sim.weapons[this.k], flying = w.state === OUT || w.state === RETURNING; this.g.visible = w.state !== HELD; this.trail.update(dt); if (!this.g.visible) { this.spin = 0; return; }
-    const t = Duel.ticked ? alpha : 1; this.g.position.set(lerp(w.px, w.x, t) * M, lerp(w.py, w.y, t) * M, w.state >= FALLING && w.state !== RETURNING ? .45 : .1); this.turn.rotation.y = w.dir * Math.PI / 2;
-    if (w.state === LYING) this.spin = damp(this.spin, -w.dir * this.cfg.lean, 20, dt); else { this.spin -= w.dir * dt * (flying ? 24 : 9); this.spin %= TAU; } this.g.rotation.z = this.spin;
-    if (flying && dt > 0) { this.a.copy(this.g.position).y -= .13; this.b.copy(this.g.position).y += .13; this.trail.add(this.a, this.b); if (Math.random() < .5) fxEmbers(this.g.position, 1, this.trail.m.material.uniforms.uC.value, .12, .6); }
+    const w = sim.weapons[this.k], stuck = w.state === STUCK, flying = w.state !== HELD && w.state !== LYING && !stuck; this.g.visible = w.state !== HELD; this.trail.update(dt); if (!this.g.visible) { this.spin = 0; this.z = CONFIG.flyZ; return; }
+    this.z = damp(this.z, flying ? CONFIG.flyZ : stuck ? CONFIG.stuckZ : .45, stuck ? 40 : 14, dt);
+    const t = Duel.ticked ? alpha : 1; this.g.position.set(lerp(w.px, w.x, t) * M, lerp(w.py, w.y, t) * M, this.z); this.turn.rotation.y = w.dir * Math.PI / 2;
+    if (stuck) this.spin = -w.dir * 1.95;   // head in his body, handle towards Thor
+    else if (w.state === LYING) this.spin = damp(this.spin, -w.dir * this.cfg.lean, 20, dt); else { this.spin -= w.dir * dt * 24; this.spin %= TAU; } this.g.rotation.z = this.spin;
+    if (WEAPONS[this.k].storm && dt > 0 && (flying || stuck)) this.storm(w, dt);
+    if (flying && dt > 0) { const vx = w.x - w.px, vy = w.y - w.py, l = .13 / (Math.hypot(vx, vy) || 1), s = vx < 0 ? -l : l; this.a.copy(this.g.position); this.b.copy(this.a); this.a.x += vy * s; this.a.y -= vx * s; this.b.x -= vy * s; this.b.y += vx * s; this.trail.add(this.a, this.b); if (Math.random() < .5) fxEmbers(this.g.position, 1, this.trail.m.material.uniforms.uC.value, .12, .6); }
   }
 }
 
@@ -1438,21 +1474,31 @@ const Duel = {
     for (const e of sim.events) this.hit(e); if (frozen) return;
     sim.weapons.forEach((w, k) => {
       if (w.state === was[k]) return; const at = _g.set(w.x * M, w.y * M, .2), col = k ? COL.amber : COL.blue;
-      if (w.state === OUT) { k ? Snd.axeThrow() : Snd.hammerThrow(); Snd.grunt(.3, k ? .9 : 1); } if (w.state === RETURNING) { k ? Snd.axeCall() : Snd.hammerCall(); fxEmbers(at, 8, col, .2, 1.6); }
+      if (was[k] === HELD) { k ? Snd.axeThrow() : Snd.hammerThrow(); Snd.grunt(.3, k ? .9 : 1); } if (w.state === RETURNING) { k ? Snd.axeCall() : Snd.hammerCall(); fxEmbers(at, 8, col, .2, 1.6); if (was[k] === STUCK) { at.z = CONFIG.flyZ; fxSparks(at, _h.set(-w.dir, 0, .3), 18, col, 7); iceDebris.burst(at, 10, DC.ice, { speed: 2.5, up: 4, size: .09, dx: -w.dir * 2, life: 1.4 }); Feel.shake(.2); } }
+      if (w.state === RETURNING && WEAPONS[k].storm) { at.z = CONFIG.flyZ; Bolts.strike(V(at.x + rand(-.5, .5), at.y + 4, at.z), at, .16, .32, 1.3); flashAt(at, 0x9cc8ff, 60, .25); Decals.ring(at, 1.8, COL.blue, .45); fxSparks(at, _h.set(-w.dir, 0, .3), 16, COL.blue, 8); Feel.shake(.3); Snd.axeStorm(); }
       if (w.state === LYING) { fxDust(at, 6, .15, 1.6); fxSparks(at, _h.set(w.dir, 0, 0), 6, col, 4); stoneDebris.burst(at, k ? 6 : 3, DC.stone, { speed: 2, up: 3, size: .07 }); Snd.landed(k); }
       if (w.state === HELD) { const p = sim.f[0]; at.set(p.x * M + p.facing * .3, p.y * M + 1.3, .3); fxSparks(at, _h.set(-w.dir, 0, .2), 10, col, 5); k ? Snd.axeCatch() : Snd.hammerCatch(); Feel.shake(.12); }
     });
     sim.f.forEach((p, i) => {
+      if (Math.abs(p.push) > 2500 && p.y === 0 && sim.frame % 2 === 0) fxDust(_f.set(p.x * M, 0, .2), 4, .25, 2);   // feet scraping along the floor
       const m = sim.move(i), at = _f.set(p.x * M, 0, 0); if (m && p.frame === Math.max(1, m.Startup - 3)) { Snd.whoosh(m.Button === 'Heavy' ? 1 : 0, m.Button === 'Kick' ? .7 : 1); if (m.Button === 'Heavy') i ? Snd.bossGrunt() : Snd.grunt(.3); }
       if (p.state === before[i]) return;
       if (p.state === ST.Land) { fxDust(at, i ? 12 : 7, .3, 2.2); Snd.step(i); } if (p.state === ST.Air) fxDust(at, 5, .2, 1.8);
       if (p.state === ST.Dash || p.state === ST.BackDash) { fxDust(at, 7, .25, 2); Snd.roll(); } if (p.state === ST.Knockdown) { fxDust(at, 18, .5, 3.2); Feel.shake(.4); Snd.step(1); }
     });
   },
+  // a thrown weapon lands: burst, shock ring and lightning in front of both fighters, in the weapon's colour
+  thrownImpact(e) {
+    const x = e.x * M + e.away * .3, y = e.y * M, col = e.weapon ? COL.amber : COL.blue, n = e.guarded ? .5 : 1, at = V(x, y, CONFIG.flyZ);
+    fxSparks(at, V(-e.away, 0, .3), 22 * n, col, 8); fxSparks(at, V(e.away, 0, .3), 14 * n, col, 7); fxEmbers(at, 14 * n, col, .3, 2.6); Decals.ring(at, e.weapon ? 2.2 : 1.7, col, .45);
+    flashAt(at, e.weapon ? 0xffb45e : 0x7db4ff, 50 * n, .2); Feel.shake(e.weapon ? .45 : .35);
+    if (!e.guarded) { Bolts.strike(V(x - e.away * .7, y + 1.1, CONFIG.flyZ), V(x + e.away * .2, y - .2, CONFIG.flyZ), .08, .24, 1.4); Bolts.strike(V(x + e.away * .6, y + .7, CONFIG.flyZ), V(x, y - .5, CONFIG.flyZ), .06, .2, 1.4); }
+  },
   hit(e) {
-    const p = _f.set(e.x * M, e.y * M, .3), away = _e.set(e.away, 0, .25), heavy = e.damage >= CONFIG.heavyFrom, axe = !frostHit(e) && (e.weapon === 1 || (e.weapon < 0 && sim.held(0, 1) && (heavy || !sim.held(0, 0)) && e.move.Button !== 'Kick')), frost = e.attacker === 1, col = frost ? COL.ice : axe ? COL.amber : COL.blue, v = this.views[1 - e.attacker];
-    if (e.guarded) { fxSparks(p, _e.set(-e.away, 0, .3), heavy ? 14 : 7, COL.white, 5); e.weapon >= 0 ? Snd.weaponBlocked(e.weapon) : Snd.shield(); Feel.shake(e.damage ? .15 : .08); Numbers.show(p, e.damage ? 'Blocked ' + e.damage : 'Blocked', '#c9d2dd', e.damage ? 1 : .75); return; }
-    v.flash = 1; fxSparks(p, away, heavy ? 26 : 12, col, heavy ? 9 : 6.5); fxEmbers(p, heavy ? 8 : 3, col, .18, 1.8); Numbers.show(_g.copy(p).setY(p.y + .35), e.damage, frost ? '#bfe6ff' : axe ? '#ffc071' : '#a9d6ff', heavy ? 1.5 : 1);
+    if (e.weapon >= 0) this.thrownImpact(e);
+    const p = _f.set(e.x * M, e.y * M, .3), away = _e.set(e.away, 0, .25), heavy = e.damage >= CONFIG.heavyFrom, axe = !frostHit(e) && (e.weapon === 1 || (e.weapon < 0 && sim.held(0, 1) && (heavy || !sim.held(0, 0)) && e.move.Button !== 'Kick')), frost = e.attacker === 1, hurt = V(sim.f[1 - e.attacker].x * M, p.y + .35, .3), col = frost ? COL.ice : axe ? COL.amber : COL.blue, v = this.views[1 - e.attacker];
+    if (e.guarded) { fxSparks(p, _e.set(-e.away, 0, .3), heavy ? 14 : 7, COL.white, 5); e.weapon >= 0 ? Snd.weaponBlocked(e.weapon) : Snd.shield(); Feel.shake(e.damage ? .15 : .08); Numbers.show(hurt, e.damage ? 'Blocked ' + e.damage : 'Blocked', '#c9d2dd', e.damage ? 1 : .75, e.away); return; }
+    v.flash = 1; fxSparks(p, away, heavy ? 26 : 12, col, heavy ? 9 : 6.5); fxEmbers(p, heavy ? 8 : 3, col, .18, 1.8); Numbers.show(hurt, frost ? '-' + e.damage : e.damage, frost ? '#ff8a70' : axe ? '#ffc071' : '#a9d6ff', heavy ? 1.5 : 1, e.away);   // over whoever was hurt; Thor's losses are red
     if (!frost) iceDebris.burst(p, heavy ? 12 : 4, DC.ice, { speed: 3, up: 4.5, size: heavy ? .11 : .07, dx: e.away * 2, life: 1.6 });
     if (e.move.Button === 'Kick') Snd.step(1); else if (axe) Snd.axeHit(heavy ? 1 : .6); else Snd.hammerHit(heavy ? 1.3 : .75); if (heavy) { Feel.shake(.5); Feel.zoom(.09); flashAt(p, frost ? 0xaee4ff : 0x7db4ff, 60, .2); if (!frost) Bolts.strike(_g.set(p.x - e.away * .5, p.y + .5, .3), _h.set(p.x + e.away * .35, p.y - .3, .3), .07, .16, 1.4); } frost ? Snd.grunt(.4) : Snd.bossGrunt();
   },
@@ -1491,14 +1537,14 @@ const UI = {
     const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
     const help = `<table>${row('Move, jump, crouch', 'A D W S') + row('Light, heavy, kick', 'J K L') + row('Guard (hold)', 'I') + row('Dash', 'Space, or A A / D D') + row('Throw hammer, call it back', 'U') + row('Throw axe, call it back', 'O')}</table>`;
     $('keyhelp').innerHTML = $('keyhelp2').innerHTML = help;
-    this.side = [0, 1].map(i => { const s = $('side' + i), q = c => s.querySelector(c); return { lag: q('.lag'), fill: q('.fill'), doing: q('.doing'), hits: q('.hits') }; });
+    this.side = [0, 1].map(i => { const s = $('side' + i), q = c => s.querySelector(c); return { lag: q('.lag'), fill: q('.fill'), pts: q('.pts'), doing: q('.doing'), hits: q('.hits') }; });
     const go = fight => { Snd.start(); Snd.playing = true; Game.state = 'play'; this.show(null); Duel.begin(fight); $('hud').classList.toggle('match', fight); Snd.apply(); };
     $('bfight').onclick = $('bagain').onclick = () => go(true); $('btrain').onclick = () => go(false); $('bquit2').onclick = () => this.title();
     $('lvl').value = settings.level = LEVELS[settings.level] ? settings.level : 'normal'; $('lvl').onchange = e => { settings.level = e.target.value; saveSettings(); };
     $('bresume').onclick = () => this.show(null); $('breset').onclick = () => go(!!Duel.match); $('bquit').onclick = () => this.title(); $('bdone').onclick = () => this.show(this.back);
     document.querySelectorAll('[data-settings]').forEach(b => { b.onclick = () => { this.back = this.open; this.show('setmenu'); }; });
     document.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { Snd.start(); Snd.ui(); }));
-    for (const [id, key] of [['vmaster', 'master'], ['vsfx', 'sfx'], ['vmusic', 'music'], ['vrain', 'rain']]) { $(id).value = settings[key]; $(id).oninput = e => { settings[key] = +e.target.value; saveSettings(); Snd.apply(); }; }
+    for (const [id, key] of [['vmaster', 'master'], ['vsfx', 'sfx'], ['vmusic', 'music'], ['vrain', 'softRain']]) { $(id).value = settings[key]; $(id).oninput = e => { settings[key] = +e.target.value; saveSettings(); Snd.apply(); }; }
     $('qual').value = settings.quality; $('qual').onchange = e => { settings.quality = e.target.value; resScale = 1; saveSettings(); applyQuality(); }; $('calm').checked = settings.reduced; $('calm').onchange = e => { settings.reduced = e.target.checked; saveSettings(); };
   },
   show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); this.open = id; $('hud').classList.toggle('on', Game.state === 'play'); Input.clear(); if (document.activeElement) document.activeElement.blur(); const b = id && $(id).querySelector('.btn.main'); if (b) b.focus({ preventScroll: true }); },
@@ -1510,10 +1556,10 @@ const UI = {
     this.boxes(); if (Game.state !== 'play') return;
     sim.f.forEach((p, i) => {
       const s = this.side[i], v = Duel.views[i], now = p.health / sim.spec[i].maxHealth, m = sim.move(i); if (now < v.shown || Duel.match) { v.shown = now; v.keep = 1.2; } else if ((v.keep -= real) <= 0) v.shown = now; const k = v.shown; if (k >= v.lag) v.lag = k; else if (p.state !== ST.Hitstun) v.lag = Math.max(k, v.lag - real * .8);
-      s.fill.style.transform = `scaleX(${k})`; s.lag.style.transform = `scaleX(${v.lag})`; setText(s.doing, m ? `${m.Name.replace(/([a-z])([A-Z])/, '$1 $2')}, frame ${p.frame} of ${m.total} (${m.Startup} / ${m.Active} / ${m.Recovery})` : STATE_NAMES[p.state]);
+      setText(s.pts, `${p.health} / ${sim.spec[i].maxHealth}`); s.fill.style.transform = `scaleX(${k})`; s.lag.style.transform = `scaleX(${v.lag})`; setText(s.doing, m ? `${m.Name.replace(/([a-z])([A-Z])/, '$1 $2')}, frame ${p.frame} of ${m.total} (${m.Startup} / ${m.Active} / ${m.Recovery})` : STATE_NAMES[p.state]);
       s.hits.classList.toggle('on', p.combo > 1); if (p.combo > 1) setText(s.hits, p.combo + ' hits');
     });
-    sim.weapons.forEach((w, k) => { const el = $('arms').children[k], key = 'UO'[k]; setText(el, `${key}  ${WEAPONS[k].name}: ${[sim.f[0].throwBuffer[k] ? 'throwing next' : w.wait ? 'getting ready' : 'in hand', 'flying', 'falling', `press ${key} to call it back`, 'coming back'][w.state]}`); el.classList.toggle('away', w.state !== HELD); });
+    sim.weapons.forEach((w, k) => { const el = $('arms').children[k], key = 'UO'[k]; setText(el, `${key}  ${WEAPONS[k].name}: ${[sim.f[0].throwBuffer[k] ? 'throwing next' : w.wait && !(WEAPONS[k].storm && sim.near(0)) ? 'getting ready' : 'in hand', 'flying', 'falling', `press ${key} to call it back`, 'coming back', 'stuck in Hrimgar'][w.state]}`); el.classList.toggle('away', w.state !== HELD); });
     const mt = Duel.match; if (mt) { setText($('clock'), String(Math.ceil(Math.max(0, mt.clock) / 60))); [0, 1].forEach(i => $('side' + i).querySelectorAll('.won b').forEach((b, k) => b.classList.toggle('on', k < mt.wins[i]))); return; }
     setText($('tinfo'), `Opponent: ${DUMMIES[Duel.dummy]}.  Last hit advantage: ${sim.advantage > 0 ? '+' : ''}${sim.advantage} frames${Duel.frozen ? '.  Frozen' : ''}${Duel.slow ? '.  Quarter speed' : ''}`);
   },
