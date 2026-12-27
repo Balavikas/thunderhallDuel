@@ -247,10 +247,10 @@ function parseMoves(csv) {
   });
 }
 const fighterSpec = (o = {}) => { const s = { name: 'Fighter', maxHealth: 1000, halfWidth: 3500, standHeight: 17000, crouchHeight: 11000, walkForward: 460, walkBack: 340, dashDistance: 19000, dashFrames: 18, backDashDistance: 15000, backDashFrames: 22, jumpSquat: 4, jumpFrames: 40, jumpHeight: 17000, jumpTravel: 600, landFrames: 3, ...o }; s.gravity = idiv(8 * s.jumpHeight, s.jumpFrames * s.jumpFrames); s.jumpSpeed = idiv(s.gravity * (s.jumpFrames - 1), 2); return s; };
-// Thor's thrown weapons, only in the browser version so far. Chip: damage through a guard. A weapon called back speeds up by `pull` each frame until `back`. Lengths in rule units (100 = 1 cm), times in frames, speeds per frame.
+// Thor's thrown weapons, only in the browser version so far. Chip: damage through a guard. A weapon called back speeds up by `pull` each frame until `back`. Lengths in rule units (100 = 1 cm), times in frames, speeds per frame. low: thrown at the legs, from this height down to that one, sinking this much a frame.
 const WEAPONS = [
-  { name: 'Mjolnir', bit: IN.Hammer, startup: 11, recovery: 13, speed: 3000, range: 80000, back: 3000, pull: 170, half: 1800, rest: 1500, out: { Damage: 45, Chip: 15, Hitstun: 22, Blockstun: 15, PushHit: 6000, PushBlock: 2500, Hitstop: 5 }, ret: { Damage: 30, Chip: 8, Hitstun: 20, Blockstun: 12, PushHit: 3000, PushBlock: 2000, Hitstop: 4 } },
-  { name: 'Skyrender', storm: true, bit: IN.Axe, startup: 16, recovery: 17, speed: 2500, range: 80000, back: 2600, pull: 120, half: 2600, rest: 3200, out: { Damage: 70, Chip: 24, Hitstun: 26, Blockstun: 18, PushHit: 9000, PushBlock: 3500, Hitstop: 8 }, ret: { Damage: 45, Chip: 12, Hitstun: 23, Blockstun: 14, PushHit: 4000, PushBlock: 3000, Hitstop: 6 } },
+  { name: 'Mjolnir', bit: IN.Hammer, startup: 11, recovery: 13, speed: 3000, range: 80000, back: 3000, pull: 170, half: 1800, rest: 1500, low: { from: 6500, to: 4300, sink: 250 }, out: { Damage: 80, Chip: 15, Hitstun: 22, Blockstun: 15, PushHit: 6000, PushBlock: 2500, Hitstop: 5 }, ret: { Damage: 30, Chip: 8, Hitstun: 20, Blockstun: 12, PushHit: 3000, PushBlock: 2000, Hitstop: 4 } },
+  { name: 'Skyrender', storm: true, bit: IN.Axe, startup: 16, recovery: 17, speed: 2500, range: 80000, back: 2600, pull: 120, half: 2600, rest: 3200, out: { Damage: 80, Chip: 24, Hitstun: 26, Blockstun: 18, PushHit: 9000, PushBlock: 3500, Hitstop: 8 }, ret: { Damage: 45, Chip: 12, Hitstun: 23, Blockstun: 14, PushHit: 4000, PushBlock: 3000, Hitstop: 6 } },
 ];
 const HELD = 0, OUT = 1, FALLING = 2, LYING = 3, RETURNING = 4, STUCK = 5, CAUGHT = 6, HURLED = 7, HAND = 12000;   // HAND: height a weapon leaves from and comes back to
 const CLOSE = 15000, BOUNCE = 1000;   // a throw that hits within CLOSE sticks in the opponent; if it is guarded it bounces up at this speed instead
@@ -261,14 +261,14 @@ const STORM_MIN = 24000, STORM_PAST = 11000, STORM_LIFT = 1100;   // a storm wea
 const STICK_FRAMES = 26, STICK_AT = 2200;   // how long it stays in him before flying back, and how far from his middle
 const SHIELD = 2;   // stands for Ironvow's thrown shield where the two weapons are 0 and 1, as in an event's `weapon`
 const CATCH_WAIT = 40, NEXT_WAIT = 60;   // frames before a caught weapon can be thrown again, and between throwing one weapon and the other
-const SWAP = { memory: 45, wait: 90, ready: 30, freeze: 14 };   // Thor and Ironvow exchange Mjolnir and the shield: frames a press is remembered, before the next exchange, before either can be thrown, and both stand still
+const SWAP = { on: false, memory: 45, wait: 90, ready: 30, freeze: 14 };   // Thor and Ironvow exchange Mjolnir and the shield (key M). on: false switches it off everywhere, for the computer too. Then: frames a press is remembered, before the next exchange, before either can be thrown, and both stand still
 const PRESS_MEMORY = 80, LIE_FRAMES = 50;   // how long an early press is remembered; how long a weapon lies before it comes back by itself
 const BARE = { reach: 4000, share: 2 };   // with both weapons away, swings are this much shorter and do half damage
-const THOR = fighterSpec({ name: 'Thor', armed: true });
-const HRIMGAR = fighterSpec({ name: 'Hrimgar', maxHealth: 1200, halfWidth: 4800, standHeight: 21500, crouchHeight: 14500, walkForward: 340, walkBack: 250, dashFrames: 24, jumpHeight: 14000, jumpTravel: 467 });
+const THOR = fighterSpec({ name: 'Thor', armed: true, heavy: 110 });      // heavy: damage of all his heavy swings (K), instead of the shared table's
+const HRIMGAR = fighterSpec({ name: 'Hrimgar', maxHealth: 1400, heavy: 100, halfWidth: 4800, standHeight: 21500, crouchHeight: 14500, walkForward: 340, walkBack: 250, dashFrames: 24, jumpHeight: 14000, jumpTravel: 467 });
 // Ironvow. Only the browser version has him; everything special about him hangs on the fields below, so a fight without them is untouched.
 const IRONVOW = fighterSpec({
-  name: 'Ironvow', maxHealth: 1100, halfWidth: 4000, standHeight: 17200, crouchHeight: 12300, walkForward: 330, walkBack: 240, dashDistance: 17000, dashFrames: 24, backDashDistance: 11000, backDashFrames: 24, jumpHeight: 12000, jumpTravel: 420, moves: parseMoves(IRONVOW_CSV),
+  name: 'Ironvow', maxHealth: 1150, halfWidth: 4000, standHeight: 17200, crouchHeight: 12300, walkForward: 330, walkBack: 240, dashDistance: 17000, dashFrames: 24, backDashDistance: 11000, backDashFrames: 24, jumpHeight: 12000, jumpTravel: 420, moves: parseMoves(IRONVOW_CSV),
   weight: 60,                                           // percent of the push from a thrown weapon that moves him
   shield: { shove: 7000, give: 800, stun: 8, dull: 2 }, // his guard stops every swing from the front except sweeps: Thor is shoved back, he hardly moves and is soon free. Sweeps and thrown weapons get through, the axe with its damage divided by dull
   catch: { windup: 6, open: 11, recovery: 24, settle: 14, reach: 9000 },      // frames; reach: how far in front of him his hand closes on a thrown Mjolnir
@@ -330,7 +330,7 @@ class DuelSim {
     const p = this.f[i]; if ((input & IN.Left) && (input & IN.Right)) input &= ~(IN.Left | IN.Right);
     const hit = input & ~p.held; p.held = input; for (const b of BUTTONS) if (hit & IN[b]) p.buffer[b] = BUFFER_FRAMES; if (hit & IN.Up) p.jumpBuffer = BUFFER_FRAMES; WEAPONS.forEach((w, k) => { if (this.owner(k) === i && (hit & w.bit) && (w.storm || (this.weapons[k].state !== RETURNING && !this.weapons[k].fresh)) && !this.taken(k)) p.throwBuffer[k] = PRESS_MEMORY; });   // a press while it is already coming back means "come back", not "throw again (the storm axe comes back by itself, so there it does mean throw again)"
     if (this.bearer() === i) WEAPONS.forEach((w, k) => { if ((hit & w.bit) && this.owner(k) !== i) this.asked[k] = BUFFER_FRAMES; });      // the throw buttons are the tricks of whoever has the shield, except the one that throws his own weapon
-    if ((hit & IN.Swap) && this.thor() >= 0 && this.vow() >= 0) this.barter.ask[i] = SWAP.memory;
+    if (SWAP.on && (hit & IN.Swap) && this.thor() >= 0 && this.vow() >= 0) this.barter.ask[i] = SWAP.memory;
     if (hit & IN.Dash) { p.dashBuffer = BUFFER_FRAMES; p.dashDir = input & IN.Left ? -1 : input & IN.Right ? 1 : p.facing; }
     if (hit & (IN.Left | IN.Right)) { const d = hit & IN.Left ? -1 : 1; if (d === p.tapDir && this.frame - p.tapFrame <= DOUBLE_TAP) { p.dashBuffer = BUFFER_FRAMES; p.dashDir = d; p.tapDir = 0; } else { p.tapDir = d; p.tapFrame = this.frame; } }
   }
@@ -412,7 +412,7 @@ class DuelSim {
     this.f.forEach((p, i) => { if (p.state >= ST.Hitstun && p.state <= ST.GetUp) return; this.weapons.forEach((w, k) => { if (this.owner(k) === i && p.throwBuffer[k] > 0 && !this.taken(k) && w.state !== HELD && w.state !== RETURNING) { p.throwBuffer[k] = 0; this.call(w); } }); });
   }
   call(w) { w.hit = w.state === STUCK || !!w.landed; w.state = RETURNING; w.gone = 0; }   // no second damage when pulled out of him, or when a storm weapon already hit on its way out
-  release(i, k) { const p = this.f[i], w = this.weapons[k]; Object.assign(w, { state: OUT, dir: p.facing, x: p.x + p.facing * 5000, y: WEAPONS[k].storm && this.near(i) ? Math.min(p.y + HAND, this.f[1 - i].y + this.height(1 - i) - 4000) : p.y + HAND, vx: p.facing * WEAPONS[k].speed, vy: 0, gone: 0, hit: false, landed: false }); w.px = w.x; w.py = w.y; const other = this.weapons[1 - k]; other.wait = Math.max(other.wait, NEXT_WAIT); }
+  release(i, k) { const p = this.f[i], w = this.weapons[k]; Object.assign(w, { state: OUT, dir: p.facing, x: p.x + p.facing * 5000, y: WEAPONS[k].storm && this.near(i) ? Math.min(p.y + HAND, this.f[1 - i].y + this.height(1 - i) - 4000) : p.y + (WEAPONS[k].low ? WEAPONS[k].low.from : HAND), vx: p.facing * WEAPONS[k].speed, vy: 0, gone: 0, hit: false, landed: false }); w.px = w.x; w.py = w.y; const other = this.weapons[1 - k]; if (this.owner(1 - k) === i) other.wait = Math.max(other.wait, NEXT_WAIT); }      // only his own other weapon has to wait
   drop(w, vx, vy = 500) { w.state = FALLING; w.vx = vx; w.vy = vy; }
   moveWeapons() {
     if (this.thor() < 0) return; const wall = this.stage.halfWidth;
@@ -420,9 +420,9 @@ class DuelSim {
       const W = WEAPONS[k], i = this.owner(k), p = this.f[i]; w.px = w.x; w.py = w.y; if (w.wait > 0) w.wait--; if (w.fresh > 0) w.fresh--;
       if (this.taken(k)) { this.moveTaken(w, k, 1 - i); return; }
       if (w.state === OUT && W.storm) { w.x += w.vx; w.y += w.vy; w.vy = Math.max(0, w.vy - 60); w.gone += W.speed; if (w.gone >= W.range || Math.abs(w.x) >= wall || (w.gone >= STORM_MIN && w.dir * (w.x - this.f[1 - i].x) >= STORM_PAST)) this.call(w); }
-      else if (w.state === OUT) { w.x += w.vx; w.gone += W.speed; if (w.gone >= W.range || Math.abs(w.x) >= wall) this.drop(w, Math.abs(w.x) >= wall ? -w.dir * 300 : w.dir * 500); }
+      else if (w.state === OUT) { w.x += w.vx; w.gone += W.speed; if (W.low) w.y = Math.max(W.low.to, w.y - W.low.sink); if (w.gone >= W.range || Math.abs(w.x) >= wall) this.drop(w, Math.abs(w.x) >= wall ? -w.dir * 300 : w.dir * 500); }
       else if (w.state === FALLING) { w.x += w.vx; w.y += w.vy; w.vy -= 80; if (w.y <= W.rest) { w.y = W.rest; w.vx = w.vy = 0; w.state = LYING; w.gone = 0; } }
-      else if (w.state === STUCK) { const D = this.f[1 - i]; w.x = D.x - w.dir * STICK_AT; w.y = D.y + (D.crouching ? 8000 : HAND); if (++w.gone > STICK_FRAMES) this.call(w); }
+      else if (w.state === STUCK) { const D = this.f[1 - i]; w.x = D.x - w.dir * STICK_AT; w.y = D.y + (W.low ? W.low.to : D.crouching ? 8000 : HAND); if (++w.gone > STICK_FRAMES) this.call(w); }
       else if (w.state === LYING) { if (++w.gone > LIE_FRAMES) this.call(w); }
       else if (w.state === RETURNING) {
         const dx = p.x - w.x, dy = p.y + HAND - w.y, d = Math.floor(Math.sqrt(dx * dx + dy * dy)); if (dx) w.dir = sgn(dx); const v = Math.min(W.back, 600 + ++w.gone * W.pull);
@@ -438,7 +438,7 @@ class DuelSim {
   }
   applyHit(a, m, w = null, k = -1) {
     const A = this.f[a], d = 1 - a, D = this.f[d], can = (this.neutral(D) || D.state === ST.Blockstun) && (D.held & IN.Guard);
-    let guarded = !!can && !(m.Level === 'Low' && !D.crouching) && !(m.Level === 'Overhead' && D.crouching), inCombo = D.state === ST.Hitstun, air = this.airborne(D), full = this.stage.power && !m.exact ? idiv(m.Damage * this.stage.power[a], 100) : m.Damage, damage = !w && A.bare ? idiv(full, BARE.share) : full, away = w ? w.dir : D.x !== A.x ? sgn(D.x - A.x) : A.facing;
+    let guarded = !!can && !(m.Level === 'Low' && !D.crouching) && !(m.Level === 'Overhead' && D.crouching), inCombo = D.state === ST.Hitstun, air = this.airborne(D), base = !w && m.Button === 'Heavy' && this.spec[a].heavy || m.Damage, full = this.stage.power && !m.exact ? idiv(base * this.stage.power[a], 100) : base, damage = !w && A.bare ? idiv(full, BARE.share) : full, away = w ? w.dir : D.x !== A.x ? sgn(D.x - A.x) : A.facing;
     const shield = this.disc.state === HELD && this.bearer() === d ? this.gear.shield : null, storm = !!w && k < SHIELD && WEAPONS[k].storm; if (shield && can) { guarded = !w && m.Level !== 'Low' && D.facing === -away; if (storm) damage = idiv(damage, shield.dull); }
     if (guarded && storm && w.state === OUT && w.gone <= CLOSE) { guarded = false; damage = idiv(damage, 2); }
     if (w && w.rushed && w.state === OUT) damage = idiv(damage, RUSHED.share);
@@ -521,10 +521,10 @@ function frameFighters(sim, tanX, aspect, near = 480, margin = 130) {
    frames ago, so it can be surprised, and it never reads the player's keys.
    ========================================================================== */
 /*AI-BEGIN*/
-const LEVELS = {   // gap: pause between decisions in frames; guard, punish, antiAir, follow: chance to do the right thing; attack: chance to attack when in reach; power: his damage in percent; learn: how much each hit taken raises its guard; catch: chance that Ironvow tries to catch a hammer he sees coming; aim: how many frames he may be off
-  easy: { power: 80, react: 28, gap: [26, 60], guard: .25, punish: .2, antiAir: .15, follow: .1, learn: .05, attack: .4, catch: .2, aim: 9 },
+const LEVELS = {   // gap: pause between decisions in frames; guard, punish, antiAir, follow: chance to do the right thing; attack: chance to attack when in reach; power: his damage in percent; learn: how much each hit taken raises its guard; catch: chance that Ironvow tries to catch a hammer he sees coming; aim: how many frames he may be off; open: against Thor, Ironvow waits with his shield down; space: how far from Thor he waits, in cm, just out of reach of the hammer. These two are what makes Thor and Ironvow equal
+  easy: { power: 80, react: 28, gap: [26, 60], guard: .25, punish: .2, antiAir: .15, follow: .1, learn: .05, attack: .4, catch: .2, aim: 9, open: true },
   normal: { power: 105, react: 18, gap: [12, 32], guard: .55, punish: .5, antiAir: .4, follow: .4, learn: .12, attack: .6, catch: .5, aim: 6 },
-  hard: { power: 130, react: 11, gap: [4, 14], guard: .85, punish: .85, antiAir: .75, follow: .8, learn: .2, attack: .75, catch: .85, aim: 3 },
+  hard: { power: 130, react: 11, gap: [4, 14], guard: .85, punish: .85, antiAir: .75, follow: .8, learn: .2, attack: .75, catch: .85, aim: 3, space: 210 },
 };
 const TRADE = [900, 1900];      // frames between two exchanges the computer asks for
 class Brain {
@@ -543,7 +543,7 @@ class Brain {
     if (this.past.length > this.L.react + 1) this.past.shift(); return this.past[0];
   }
   // Thor and Ironvow: now and then he exchanges weapons himself
-  barter(sim) { if (sim.thor() < 0 || sim.vow() < 0) return false; if (!this.trade) this.trade = sim.frame + this.between(...TRADE); if (sim.frame < this.trade) return false; this.trade = 0; this.do([IN.Swap, 2], [0, 10]); return true; }
+  barter(sim) { if (!SWAP.on || sim.thor() < 0 || sim.vow() < 0) return false; if (!this.trade) this.trade = sim.frame + this.between(...TRADE); if (sim.frame < this.trade) return false; this.trade = 0; this.do([IN.Swap, 2], [0, 10]); return true; }
   // throwing whatever he has, and calling Mjolnir back when it lies on the floor
   sling(sim, gap) {
     const me = this.me, L = this.L, ready = k => sim.held(me, k) && !sim.weapons[k].wait, lying = sim.owner(0) === me && sim.weapons[0].state === LYING, catcher = !!sim.spec[1 - me].catch && !sim.swapped, send = bit => { this.do([bit, 2], [0, 26]); return true; };
@@ -644,7 +644,12 @@ class VowBrain extends Brain {
     if (this.queue.length) { const q = this.queue[0], bits = q.bits; if (--q.frames <= 0) this.queue.shift(); return bits; }
     if (!free) return 0; this.links = 0; const bold = [0, 1].some(k => this.habit[k] >= 1.5 && seen.ready[k] < 0) && this.chance(L.punish); if (bold) this.wait = Math.min(this.wait, 1);      // the other's favourite weapon is away: go
     if (holding) { if (--this.grip > 0) return gap < 230 ? IN.Guard : 0; this.do([T, 2], [0, 10]); return 0; }
-    const near = 175, fling = sim.disc.state === HELD && !sim.disc.wait ? L.attack * 2.5 : 0, toss = () => this.chance(.6) ? this.do([IN.Axe, 2], [0, 30]) : this.do([T, 2], [0, 44]); if (this.wait-- > 0) return gap > near + 20 ? to : IN.Guard;
+    const near = 175, fling = sim.disc.state === HELD && !sim.disc.wait ? L.attack * 2.5 : 0, toss = () => this.chance(.6) ? this.do([IN.Axe, 2], [0, 30]) : this.do([T, 2], [0, 44]);
+    if (this.wait-- > 0) {
+      const thor = sim.spec[1 - me].armed, space = thor && L.space;
+      if (space ? gap > space + 15 : gap > near + 20) return to; if (space && gap < space && gap > 140) return back;
+      return thor && L.open ? 0 : IN.Guard;
+    }
     if (gap < 260 && (seen.state === ST.Attack || seen.state === ST.Throw) && this.chance(guard)) { this.do([IN.Guard, 12]); return IN.Guard; }
     if (this.barter(sim)) return 0;
     this.wait = this.between(...L.gap); const hold = () => this.do([IN.Guard, this.between(12, 26)]);
@@ -1663,6 +1668,9 @@ const both = (p, o) => tweak(p, { gr: 0, ...o });
 const THUNDER = { ...POSE,
   th1: pose({ hip: [-.04, -.1, -.1], hr: [-.06, -.6, 0], ch: [-.2, -.8, .1], rh: [-.62, .72, -.28], wd: [-.2, .5, -.85], ax: XAX, lh: [.34, .4, .5], lf: [.2, .1, .34], rf: [-.26, .1, -.26] }),
   th2: pose({ hip: [0, -.12, .16], hr: [.2, .4, 0], ch: [.35, .6, 0], rh: [-.12, .34, .66], wd: [0, -.1, 1], ax: XAX, lh: [.6, .0, -.2], lf: [.22, .1, .42], rf: [-.24, .12, -.36], rp: .5 }),
+  // the hammer goes at the legs: down into his knees, and out low
+  tl1: pose({ hip: [-.04, -.34, -.1], hr: [.12, -.6, 0], ch: [.14, -.75, .1], hd: [-.1, 0, 0], rh: [-.72, .12, -.34], wd: [-.4, .3, -.85], ax: XAX, lh: [.38, .3, .46], lw: [.3, .75, .5], lf: [.24, .1, .34], rf: [-.26, .1, -.34], rp: .2 }),
+  tl2: pose({ hip: [0, -.42, .2], hr: [.3, .35, 0], ch: [.42, .5, 0], hd: [-.35, 0, 0], rh: [-.14, .02, .66], wd: [0, -.2, 1], ax: XAX, lh: [.6, .1, -.1], lw: [.3, .75, .5], lf: [.24, .1, .56], rf: [-.26, .13, -.44], rp: .7 }),
   idle: tweak(POSE.idle, { lh: [.52, .02, .3], lw: [.3, .75, .5] }), guard: tweak(POSE.guard, { lw: [-.5, .82, .25] }),
   over: both(POSE.over, { rh: [-.34, .92, -.1], lh: [.34, .92, -.1], lw: [0, .3, -1] }), smash: both(POSE.smash, { rh: [-.24, .26, .64], lh: [.24, .26, .62], lw: [0, .3, 1] }), smashF: both(POSE.smashF, { rh: [-.24, .02, .58], lh: [.24, .02, .56], lw: [0, -.35, .9] }),
   airHeavyW: both(POSE.airHeavyW, { rh: [-.34, .92, -.1], lh: [.34, .92, -.1], lw: [0, .3, -1] }), airHeavyH: both(POSE.airHeavyH, { rh: [-.24, .0, .62], lh: [.24, .0, .6], lw: [0, 0, 1] }), airHeavyF: both(POSE.airHeavyF, { rh: [-.24, -.14, .5], lh: [.24, -.14, .48], lw: [0, -.8, .8] }),
@@ -1696,7 +1704,7 @@ const VOW = (() => {
   P.leapW = tweak(P.crouch, { hip: [0, -.2, -.02], hr: [-.12, -.5, 0], ch: [-.2, -.5, 0], hd: [.2, 0, 0], rh: [-.52, .92, -.12], wd: [0, .3, -1], lh: [.52, .5, .34], lf: [.22, .34, .3], lp: .3, rf: [-.22, .3, -.2], rp: .9 }); P.leapH = tweak(P.crouch, { hip: [0, -.52, .4], hr: [.5, .3, 0], ch: [.52, .4, 0], hd: [-.55, 0, 0], rh: [-.1, -.3, .66], wd: [0, .6, .8], lh: [.62, .56, .14], lw: [0, .8, -.6], la: [.8, 0, .6], lf: [.27, .1, .72], rf: [-.25, .12, -.34], rp: .8 });
   P.shinW = tweak(P.lowKickW, { hr: [.12, -.5, 0], lh: [.4, .6, .44], rh: [-.5, .3, .22], rf: [-.22, .3, .1] }); P.shinH = tweak(P.lowKickH, { lh: [.5, .62, .38], rh: [-.56, .3, -.05] });
   // he snatches Mjolnir out of the air and slides back on one knee
-  P.catchW = tweak(P.idle, { hip: [0, -.24, -.1], hr: [.06, -.6, 0], ch: [.04, -.45, 0], rh: [-.62, .5, .06], lh: [.48, .28, .4], lf: [.26, .1, .44], rf: [-.28, .1, -.46] }); P.catchO = tweak(P.idle, { hip: [0, -.26, .12], hr: [.06, .35, 0], ch: [.06, .45, 0], rh: [-.24, .56, .64], wd: [0, .9, .4], lh: [.62, .32, .3], lf: [.26, .1, .46], rf: [-.28, .1, -.5] }); P.catchMiss = tweak(P.idle, { hip: [0, -.3, .2], hr: [.24, .45, 0], ch: [.28, .5, 0], rh: [.06, .2, .56], lh: [.62, .36, .34] });
+  P.catchW = tweak(P.idle, { hip: [0, -.24, -.1], hr: [.06, -.6, 0], ch: [.04, -.45, 0], rh: [-.62, .5, .06], lh: [.48, .28, .4], lf: [.26, .1, .44], rf: [-.28, .1, -.46] }); P.catchO = tweak(P.idle, { hip: [0, -.46, .14], hr: [.26, .3, 0], ch: [.34, .45, 0], hd: [-.3, 0, 0], rh: [-.2, .04, .68], wd: [0, .9, .4], lh: [.62, .32, .3], lf: [.26, .1, .46], rf: [-.28, .1, -.5] }); P.catchMiss = tweak(P.idle, { hip: [0, -.3, .2], hr: [.24, .45, 0], ch: [.28, .5, 0], rh: [.06, .2, .56], lh: [.62, .36, .34] });
   P.skid = tweak(P.idle, { hip: [0, -.5, -.2], hr: [.12, -.1, 0], ch: [.18, -.1, 0], hd: [-.12, 0, 0], rh: [-.52, .5, .3], wd: [-.2, .95, .2], lh: [.46, .42, .42], lf: [.27, .1, .42], lp: -.2, rf: [-.25, .13, -.56], rp: 1.1 });
   P.hold = { rh: [-.6, .22, .2], wd: [-.3, .9, .1] };
   P.hurlW = pose({ hip: [-.04, -.24, -.16], hr: [-.04, -.65, 0], ch: [-.1, -.75, .1], hd: [.1, 0, 0], rh: [-.7, .66, -.04], wd: [-.6, .8, -.2], ax: XAX, lh: [.48, .24, .34], lw: [0, 1, 0], la: [.9, 0, .4], lf: [.24, .1, .28], rf: [-.26, .1, -.3], rp: .4 }); P.hurlH = pose({ hip: [0, -.28, .3], hr: [.24, .5, 0], ch: [.34, .7, 0], rh: [-.08, .4, .68], wd: [0, -.1, 1], ax: XAX, lh: [.62, .22, -.02], lw: [0, 1, 0], la: [.7, 0, .7], lf: [.27, .1, .76], rf: [-.28, .15, -.52], rp: .7 });
@@ -1708,6 +1716,7 @@ const VOW = (() => {
   P.await = { lh: [.4, .52, .6] };
   // after an exchange both use these poses: a weapon in the right hand, and the shield, if it is Thor's now, on the left arm
   P.th1 = tweak(THUNDER.th1, { lh: [.42, .3, .44], lw: SH.lw, la: SH.la }); P.th2 = tweak(THUNDER.th2, { lh: [.56, .24, .2], lw: SH.lw, la: SH.la });
+  P.tl1 = tweak(THUNDER.tl1, { lw: SH.lw, la: SH.la }); P.tl2 = tweak(THUNDER.tl2, { lw: SH.lw, la: SH.la });
   return P;
 })();
 
@@ -1728,7 +1737,7 @@ function moveKeys(P, m, from, left) {
 /* ============================================================================
    FIGHTERS ON SCREEN - reads the rules' state, never changes it
    ========================================================================== */
-function throwKeys(P, k, from, windup) { const W = WEAPONS[k], q = n => k && !sim.swapped ? mirrorPose(P[n]) : P[n], hit = windup + 1; return [[0, from], [windup * .6, q('th1'), 'out'], [hit, q('th2'), 'in'], [hit + W.recovery * .4, q('th2')], [windup + W.recovery + 1, P.idle]]; }
+function throwKeys(P, k, from, windup) { const W = WEAPONS[k], q = n => k && !sim.swapped ? mirrorPose(P[n]) : P[n], hit = windup + 1, [a, b] = W.low ? ['tl1', 'tl2'] : ['th1', 'th2']; return [[0, from], [windup * .6, q(a), 'out'], [hit, q(b), 'in'], [hit + W.recovery * .4, q(b)], [windup + W.recovery + 1, P.idle]]; }
 const M = 1 / (UNITS * 100);           // rule units to metres
 const isFist = m => /^(LowCross|LeapingStrike)$/.test(m.Name), isKick = m => m.Button === 'Kick' && !isFist(m);      // Ironvow's punches
 // Ironvow's catch and throw: the hand is out on the first frame that can catch, and the hammer leaves it on the frame the rules release it
@@ -2168,13 +2177,13 @@ const UI = {
   waiting() { if (this.open !== 'result') return; const [me, foe] = Net.again; $('bagain').disabled = me; setText($('bagain'), me ? 'Waiting for your friend…' : foe ? 'Your friend wants a rematch: toss again' : 'Toss again'); },
   // the controls of the fighter the player has chosen, on the title screen and in the pause menu
   help(my = settings.me, his = settings.foe) {
-    const w = ROSTER[my], all = [['A D W S', 'Move left, right, jump, crouch'], ['I, Space', 'Guard (hold), dash (or tap A or D twice)']], duo = [my, his].sort().join() === 'ironvow,thor', cell = t => duo && /^Kick shield/.test(t) ? 'Kick shield, or catch Thor\'s hammer as it comes; U again throws it back' : t; if (duo) all.push(['M', my === 'thor' ? 'Exchange your hammer for his shield, and back' : 'Exchange your shield for his hammer, and back']);
+    const w = ROSTER[my], all = [['A D W S', 'Move left, right, jump, crouch'], ['I, Space', 'Guard (hold), dash (or tap A or D twice)']], duo = [my, his].sort().join() === 'ironvow,thor', cell = t => duo && /^Kick shield/.test(t) ? 'Kick shield, or catch Thor\'s hammer as it comes; U again throws it back' : t; if (duo && SWAP.on) all.push(['M', my === 'thor' ? 'Exchange your hammer for his shield, and back' : 'Exchange your shield for his hammer, and back']);
     $('keyhelp').innerHTML = $('keyhelp2').innerHTML = `<table><caption>Your controls: ${w.spec.name}</caption>${[...w.keys, ...all].map(([k, t]) => `<tr><td>${k}</td><td>${cell(t)}</td></tr>`).join('')}</table><p class="note">${w.ground ? 'J, K and L change when you crouch. He can\'t attack in the air.' : 'J, K and L change when you crouch or jump.'} ${w.note || ''}</p>`;
   },
   // what each fighter can throw or do, and whether it is ready. The keys are shown only for the player
   chips(i) {
     const s = sim.spec[i], p = sim.f[i], foe = nameOf(1 - i), his = i !== Duel.me, key = k => his ? '' : 'UO'[k] + '  ';
-    const d = sim.disc, mine = sim.bearer() === i, trade = his || sim.thor() < 0 || sim.vow() < 0 ? ['', ''] : [`M  ${sim.barter.ask[i] ? 'Exchanging next' : 'Exchange weapons'}`, sim.barter.wait || d.state !== HELD || sim.weapons[0].state !== HELD ? 'away' : ''];
+    const d = sim.disc, mine = sim.bearer() === i, trade = !SWAP.on || his || sim.thor() < 0 || sim.vow() < 0 ? ['', ''] : [`M  ${sim.barter.ask[i] ? 'Exchanging next' : 'Exchange weapons'}`, sim.barter.wait || d.state !== HELD || sim.weapons[0].state !== HELD ? 'away' : ''];
     const weapon = k => { const w = sim.weapons[k]; return [`${key(k)}${WEAPONS[k].name}: ${[p.throwBuffer[k] ? 'throwing next' : w.wait && !(WEAPONS[k].storm && sim.near(i)) ? 'getting ready' : 'in hand', 'flying', 'falling', his ? 'on the floor' : `press ${'UO'[k]} to call it back`, 'coming back', 'stuck in ' + foe, his ? `${foe} has it` : `${foe} has it. You can't call it back`, his ? 'thrown back' : 'thrown at you!'][w.state]}`, sim.taken(k) ? 'lost' : w.state !== HELD ? 'away' : '']; };
     const shield = k => [`${key(k)}Shield: ${d.state === HELD ? (d.wait ? 'getting ready' : 'on his arm') : d.state === OUT ? 'flying' : 'coming back'}`, d.state === HELD ? '' : 'away'];
     if (s.armed) return [mine ? shield(0) : weapon(0), weapon(1), trade];
