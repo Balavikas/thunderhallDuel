@@ -255,6 +255,7 @@ const WEAPONS = [
 const HELD = 0, OUT = 1, FALLING = 2, LYING = 3, RETURNING = 4, STUCK = 5, CAUGHT = 6, HURLED = 7, HAND = 12000;   // HAND: height a weapon leaves from and comes back to
 const CLOSE = 15000, BOUNCE = 1000;   // a throw that hits within CLOSE sticks in the opponent; if it is guarded it bounces up at this speed instead
 const CLOSE_PUSH = [22000, 26000];   // how far a close throw drives him back unless he guards: hammer, axe. Much more and throwing over and over beats the computer (web_ai.mjs)
+const CARRY = 40000, CARRY_WAIT = 90;   // a rested storm weapon that sticks in him takes him along this far, at its own speed: half of its range. A wall ends the ride, and then Thor is pushed back by CLOSE_PUSH instead. After a ride it rests for CARRY_WAIT frames; a throw during the rest is RUSHED and only shoves him, or pressing the one button over and over beats Hard
 const STORM_NEAR = 24000, STORM_QUICK = 11;   // with him this near (middle to middle), a storm weapon is thrown after this many frames, blows don't interrupt it, and it goes through a guard for half damage; it also needs no wait and cuts short whatever the thrower is doing, see breakIn
 const RUSHED = { share: 2, push: 11000, stun: 16 };   // such a throw made during the usual wait: damage divided by share, and a shorter push and stun, or throwing over and over beats the computer (web_ai.mjs)
 const STORM_MIN = 24000, STORM_PAST = 11000, STORM_LIFT = 1100;   // a storm weapon never drops: it flies at least this far and this far past him, then turns back; a guard deflects it up over his head at this speed
@@ -288,7 +289,7 @@ class DuelSim {
     this.over = false; this.asked = [0, 0];      // over: the round is decided. asked: Ironvow's presses of the throw buttons, remembered for a few frames
     this.disc = { state: HELD, x: 0, y: 0, px: 0, py: 0, v: 0, dir: 1, gone: 0, hit: false, wait: 0, kicked: false };      // Ironvow's shield: HELD, OUT or RETURNING
     this.f = [0, 1].map(i => { const x = (i ? 1 : -1) * idiv(this.stage.startGap, 2); return { x, y: 0, px: x, py: 0, vx: 0, vy: 0, push: 0, facing: i ? -1 : 1, state: ST.Idle, frame: 0, duration: 0, move: -1, connected: false, crouching: false, airUsed: false, health: this.spec[i].maxHealth, combo: 0, held: 0, buffer: { Light: 0, Heavy: 0, Kick: 0 }, jumpBuffer: 0, dashBuffer: 0, dashDir: 0, tapDir: 0, tapFrame: -1000, throwBuffer: [0, 0], throwing: -1, bare: false }; });
-    this.weapons = WEAPONS.map(() => ({ state: HELD, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, dir: 1, gone: 0, hit: false, wait: 0, fresh: 0 }));
+    this.weapons = WEAPONS.map(() => ({ state: HELD, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, dir: 1, gone: 0, hit: false, wait: 0, fresh: 0, carry: 0, rode: false }));
     this.events = []; this.frame = this.hitstop = this.advantage = 0;
   }
   neutral(p) { return p.state <= ST.Guard; }
@@ -411,7 +412,7 @@ class DuelSim {
   recall() {                                                     // works in any state except while being hit or knocked down
     this.f.forEach((p, i) => { if (p.state >= ST.Hitstun && p.state <= ST.GetUp) return; this.weapons.forEach((w, k) => { if (this.owner(k) === i && p.throwBuffer[k] > 0 && !this.taken(k) && w.state !== HELD && w.state !== RETURNING) { p.throwBuffer[k] = 0; this.call(w); } }); });
   }
-  call(w) { w.hit = w.state === STUCK || !!w.landed; w.state = RETURNING; w.gone = 0; }   // no second damage when pulled out of him, or when a storm weapon already hit on its way out
+  call(w) { w.carry = 0; w.hit = w.state === STUCK || !!w.landed; w.state = RETURNING; w.gone = 0; }   // no second damage when pulled out of him, or when a storm weapon already hit on its way out
   release(i, k) { const p = this.f[i], w = this.weapons[k]; Object.assign(w, { state: OUT, dir: p.facing, x: p.x + p.facing * 5000, y: WEAPONS[k].storm && this.near(i) ? Math.min(p.y + HAND, this.f[1 - i].y + this.height(1 - i) - 4000) : p.y + (WEAPONS[k].low ? WEAPONS[k].low.from : HAND), vx: p.facing * WEAPONS[k].speed, vy: 0, gone: 0, hit: false, landed: false }); w.px = w.x; w.py = w.y; const other = this.weapons[1 - k]; if (this.owner(1 - k) === i) other.wait = Math.max(other.wait, NEXT_WAIT); }      // only his own other weapon has to wait
   drop(w, vx, vy = 500) { w.state = FALLING; w.vx = vx; w.vy = vy; }
   moveWeapons() {
@@ -422,19 +423,25 @@ class DuelSim {
       if (w.state === OUT && W.storm) { w.x += w.vx; w.y += w.vy; w.vy = Math.max(0, w.vy - 60); w.gone += W.speed; if (w.gone >= W.range || Math.abs(w.x) >= wall || (w.gone >= STORM_MIN && w.dir * (w.x - this.f[1 - i].x) >= STORM_PAST)) this.call(w); }
       else if (w.state === OUT) { w.x += w.vx; w.gone += W.speed; if (W.low) w.y = Math.max(W.low.to, w.y - W.low.sink); if (w.gone >= W.range || Math.abs(w.x) >= wall) this.drop(w, Math.abs(w.x) >= wall ? -w.dir * 300 : w.dir * 500); }
       else if (w.state === FALLING) { w.x += w.vx; w.y += w.vy; w.vy -= 80; if (w.y <= W.rest) { w.y = W.rest; w.vx = w.vy = 0; w.state = LYING; w.gone = 0; } }
-      else if (w.state === STUCK) { const D = this.f[1 - i]; w.x = D.x - w.dir * STICK_AT; w.y = D.y + (W.low ? W.low.to : D.crouching ? 8000 : HAND); if (++w.gone > STICK_FRAMES) this.call(w); }
+      else if (w.state === STUCK) { const D = this.f[1 - i]; if (w.carry) this.ride(w, k, 1 - i); w.x = D.x - w.dir * STICK_AT; w.y = D.y + (W.low ? W.low.to : D.crouching ? 8000 : HAND); if (++w.gone > STICK_FRAMES) this.call(w); }
       else if (w.state === LYING) { if (++w.gone > LIE_FRAMES) this.call(w); }
       else if (w.state === RETURNING) {
         const dx = p.x - w.x, dy = p.y + HAND - w.y, d = Math.floor(Math.sqrt(dx * dx + dy * dy)); if (dx) w.dir = sgn(dx); const v = Math.min(W.back, 600 + ++w.gone * W.pull);
-        if (d <= Math.max(v, 1500)) { w.state = HELD; w.wait = CATCH_WAIT; w.rushed = false; w.fresh = 12; return; } w.x += idiv(dx * v, d); w.y += idiv(dy * v, d);
+        if (d <= Math.max(v, 1500)) { w.state = HELD; w.wait = w.rode ? CARRY_WAIT : CATCH_WAIT; w.rode = false; w.rushed = false; w.fresh = 12; return; } w.x += idiv(dx * v, d); w.y += idiv(dy * v, d);
       }
       w.x = bound(w.x, -wall, wall); const box = this.weaponBox(k); if (box && !W.storm && this.grab(1 - i, w, box)) return;
       if (!box || w.hit || !this.hurtBoxes(1 - i).some(r => overlaps(box, r))) return;
       w.hit = true; this.applyHit(i, w.state === OUT ? W.out : W.ret, w, k); if (w.state !== OUT) return; const guarded = this.events[this.events.length - 1].guarded;
       if (W.storm) { w.landed = true; if (guarded) w.vy = STORM_LIFT; if (guarded || w.gone > CLOSE) return; }      // cuts through, or glances over him, and flies on
       if (w.gone > CLOSE) { this.drop(w, -w.dir * 350); return; }
-      if (guarded) this.drop(w, -w.dir * 200, BOUNCE); else { const D = this.f[1 - i]; D.push = w.dir * (w.rushed ? RUSHED.push : CLOSE_PUSH[k]); if (this.spec[1 - i].weight) D.push = idiv(D.push * this.spec[1 - i].weight, 100); if (w.rushed && D.state === ST.Hitstun) D.duration = RUSHED.stun; w.state = STUCK; w.vx = w.vy = w.gone = 0; }
+      if (guarded) this.drop(w, -w.dir * 200, BOUNCE); else { const D = this.f[1 - i]; D.push = this.shove(w, k, 1 - i); if (W.storm) { if (!w.rushed) { D.push = 0; w.carry = CARRY; w.rode = true; } } if (w.rushed && D.state === ST.Hitstun) D.duration = RUSHED.stun; w.state = STUCK; w.vx = w.vy = w.gone = 0; }
     });
+  }
+  shove(w, k, d) { const push = w.dir * (w.rushed ? RUSHED.push : CLOSE_PUSH[k]), weight = this.spec[d].weight; return weight ? idiv(push * weight, 100) : push; }
+  // fighter d is carried off by the storm weapon stuck in him, and slows down at the end
+  ride(w, k, d) {
+    const D = this.f[d], go = Math.min(w.carry, WEAPONS[k].speed, idiv(w.carry, 3) + 300), want = D.x + w.dir * go; w.carry -= go; D.x = want; this.clamp(d);
+    if (D.x !== want) { w.carry = 0; D.push = this.shove(w, k, d); } else if (Math.abs(D.x - this.f[1 - d].x) > this.stage.maxSeparation) w.carry = 0;
   }
   applyHit(a, m, w = null, k = -1) {
     const A = this.f[a], d = 1 - a, D = this.f[d], can = (this.neutral(D) || D.state === ST.Blockstun) && (D.held & IN.Guard);
@@ -1960,7 +1967,7 @@ const Duel = {
       if (w.state === HELD) { const p = sim.f[oi]; at.set(p.x * M + p.facing * .3, p.y * M + 1.3, .3); fxSparks(at, _h.set(-w.dir, 0, .2), 10, col, 5); k ? Snd.axeCatch() : Snd.hammerCatch(); Feel.shake(.12); }
     });
     sim.f.forEach((p, i) => {
-      if (Math.abs(p.push) > 2500 && p.y === 0 && sim.frame % 2 === 0) fxDust(_f.set(p.x * M, 0, .2), 4, .25, 2);   // feet scraping along the floor
+      if ((Math.abs(p.push) > 2500 || i !== ti && sim.weapons[1].carry > 2500) && p.y === 0 && sim.frame % 2 === 0) fxDust(_f.set(p.x * M, 0, .2), 4, .25, 2);   // feet scraping along the floor
       const m = sim.move(i), at = _f.set(p.x * M, 0, 0); if (m && p.frame === Math.max(1, m.Startup - 3)) { Snd.whoosh(m.Button === 'Heavy' ? 1 : 0, m.Button === 'Kick' ? .7 : 1); if (m.Button === 'Heavy' || m.Lift) look(i).effort(); }
       if (m && m.Lift && (p.frame === idiv(m.Startup, 2) || m.Rush && p.frame === m.Startup + m.Active + 7)) { fxDust(at, 12, .3, 2.4); Snd.vowStep(); Feel.shake(.12); }      // off the floor, and back onto it
       if (m && /^(LeapingStrike|ShieldSmash)$/.test(m.Name) && p.frame === m.Startup + 1) { const g = V((p.x + p.facing * 9000) * M, 0, .25); fxDust(g, 16, .4, 3); fxSparks(g.setY(.1), V(p.facing, .5, .3), 16, COL.teal, 7); Decals.crack(g, 1.5, COL.teal, .8, 1); Decals.ring(g, 1.7, COL.teal, .4); Snd.vowSlam(); Feel.shake(.4); }      // his fist or his shield breaks the floor
@@ -2056,7 +2063,7 @@ const checksum = text => { let h = 2166136261; for (let i = 0; i < text.length; 
 /*NET-END*/
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', cleanCode = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CONFIG.net.code);      // no I, L, O, 0 or 1: easy to read out
 // two pages whose rules differ can't play each other
-const RULES = checksum([DuelSim, Lockstep, dummyInput, fighterSpec, MOVES_CSV, IRONVOW_CSV, JSON.stringify([WEAPONS, THOR, HRIMGAR, IRONVOW, STAGE, SWAP, CLOSE_PUSH, RUSHED, BARE, CLOSE, STORM_NEAR, CONFIG.match, CONFIG.startGap])].join('|'));
+const RULES = checksum([DuelSim, Lockstep, dummyInput, fighterSpec, MOVES_CSV, IRONVOW_CSV, JSON.stringify([WEAPONS, THOR, HRIMGAR, IRONVOW, STAGE, SWAP, CLOSE_PUSH, CARRY, CARRY_WAIT, RUSHED, BARE, CLOSE, STORM_NEAR, CONFIG.match, CONFIG.startGap])].join('|'));
 const Net = {
   peer: null, conn: null, host: false, step: '', code: '', lock: null, round: 0, won: false, again: [false, false], rtt: [], heardAt: 0, movedAt: 0, sentAt: 0, beat: 0, timers: [],
   get live() { return !!this.lock; },
